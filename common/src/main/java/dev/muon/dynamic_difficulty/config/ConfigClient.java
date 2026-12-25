@@ -130,7 +130,7 @@ public class ConfigClient extends Config {
 
     @Comment("\n--- Biome Titles / Названия биомов ---\n" +
             "Show biome names on entry. / Показывать название биома при входе.")
-    public ValidatedBoolean showBiomeTitles = new ValidatedBoolean(!DynamicDifficulty.isModLoaded("travelerstitles"));
+    public ValidatedBoolean showBiomeTitles = new ValidatedBoolean(false);
 
     @Comment("Only show if biome changes difficulty.\n" +
             "Показывать только если биом меняет сложность.")
@@ -226,7 +226,7 @@ public class ConfigClient extends Config {
 
     @Comment("\n--- Level Info / Сообщение об уровне ---\n" +
             "Show difficulty message on area entry. / Показывать уровень сложности при входе в область.")
-    public ValidatedBoolean showLevelInfo = new ValidatedBoolean(true);
+    public ValidatedBoolean showLevelInfo = new ValidatedBoolean(false);
 
     @Comment("Fade-in time, ticks.\n" +
             "Появление, тики.")
