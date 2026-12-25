@@ -38,8 +38,8 @@ public class ConfigClient extends Config {
         BOTTOM_RIGHT
     }
 
-    @Comment("--- Level Plate Settings ---\n" +
-            "Determines when entity levels are rendered: ALWAYS, NEVER, or LOOKING_AT (only when the player is looking directly at/near the entity).")
+    @Comment("--- Mob Level Plates ---\n" +
+            "ALWAYS = always show; LOOKING_AT = show when targeted; NEVER = hide.")
     public ValidatedEnum<RenderBehavior> renderBehavior = new ValidatedEnum<>(RenderBehavior.LOOKING_AT);
 
     @Comment("Maximum distance (in blocks) at which entity level nameplates are rendered.")
@@ -86,9 +86,8 @@ public class ConfigClient extends Config {
             "Entities (by ID or 'modid:*') whose levels should NOT be rendered on nameplates.")
     public ValidatedList<String> hiddenLevelEntities = ValidatedList.ofString(Collections.emptyList());
 
-    @Comment("--- Structure Title Display ---\n" +
-            "Display structure names and level bonuses when entering structures\n" +
-            "Defaults to false if Structure Credits mod is loaded")
+    @Comment("--- Area Notifications ---\n" +
+            "Show structure names when entering structures. Default is off if Structure Credits is installed.")
     public ValidatedBoolean showStructureTitles = new ValidatedBoolean(!DynamicDifficulty.isModLoaded("structurecredits"));
 
     @Comment("Only display structure titles if the structure provides a level bonus\n" +
@@ -166,9 +165,7 @@ public class ConfigClient extends Config {
     @Comment("Number of recent biomes to cache (prevents spam)")
     public ValidatedInt biomeRecentCacheSize = new ValidatedInt(5, 20, 0);
 
-    @Comment("--- Dimension Title Display ---\n" +
-            "Display dimension names when entering dimensions\n" +
-            "Defaults to false if Traveler's Titles mod is loaded")
+    @Comment("Show dimension names when entering a world/dimension. Default is off if Traveler's Titles is installed.")
     public ValidatedBoolean showDimensionTitles = new ValidatedBoolean(!DynamicDifficulty.isModLoaded("travelerstitles"));
 
     @Comment("Only display dimension titles if the dimension modifies leveling\n" +
@@ -202,6 +199,9 @@ public class ConfigClient extends Config {
 
     @Comment("Y offset from anchor point for dimension title position")
     public ValidatedInt dimensionTitleYOffset = new ValidatedInt(-35);
+
+    @Comment("Show the level/difficulty message when entering an area. Independent of structure and dimension titles.")
+    public ValidatedBoolean showLevelInfo = new ValidatedBoolean(true);
 
     @Comment("--- Level Info Display ---\n" +
             "Time in ticks for level info to fade in")
