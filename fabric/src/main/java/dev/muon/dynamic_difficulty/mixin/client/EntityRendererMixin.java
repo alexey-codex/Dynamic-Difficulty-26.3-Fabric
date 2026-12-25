@@ -27,7 +27,7 @@ public class EntityRendererMixin {
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;shouldShowName(Lnet/minecraft/world/entity/Entity;D)Z")
     )
-    private boolean modifyShouldShowName(boolean original, Entity entity) {
+    private boolean modifyShouldShowName(boolean original, Entity entity, double distanceToCameraSq) {
         if (!(entity instanceof LivingEntity living) || !LevelingAPI.shouldShowLevel(living)) {
             return original;
         }
