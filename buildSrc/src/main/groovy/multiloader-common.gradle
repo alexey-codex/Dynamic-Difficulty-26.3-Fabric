@@ -27,6 +27,11 @@ java {
 
 repositories {
     mavenCentral()
+    // Mod Menu is published on TerraformersMC's Maven repository.
+    maven {
+        name = 'Terraformers'
+        url = 'https://maven.terraformersmc.com/'
+    }
     exclusiveContent {
         forRepository {
             maven {
