@@ -7,7 +7,6 @@ import dev.muon.dynamic_difficulty.data.LocationLevelingSettingsStore;
 import dev.muon.dynamic_difficulty.settings.DimensionLevelingSettings;
 import dev.muon.dynamic_difficulty.settings.LevelingSettings;
 import dev.muon.dynamic_difficulty.settings.LocationLevelingSettings;
-import net.minecraft.advancements.criterion.LocationPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -54,7 +53,7 @@ public final class LocationBonusUtils {
             ResourceKey<Structure> structureKey = ResourceKey.create(Registries.STRUCTURE, structureId);
             Holder<Structure> structureHolder = structureRegistry.getOrThrow(structureKey);
 
-            if (!LocationPredicate.Builder.inStructure(structureHolder).build().matches(level, pos.getX(), pos.getY(), pos.getZ())) {
+            if (!start.getBoundingBox().isInside(pos)) {
                 continue;
             }
 
@@ -110,7 +109,7 @@ public final class LocationBonusUtils {
             ResourceKey<Structure> structureKey = ResourceKey.create(Registries.STRUCTURE, structureId);
             Holder<Structure> structureHolder = structureRegistry.getOrThrow(structureKey);
 
-            if (!LocationPredicate.Builder.inStructure(structureHolder).build().matches(level, pos.getX(), pos.getY(), pos.getZ())) {
+            if (!start.getBoundingBox().isInside(pos)) {
                 continue;
             }
 
