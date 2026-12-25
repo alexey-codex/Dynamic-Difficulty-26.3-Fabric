@@ -211,6 +211,12 @@ public class TitleRenderManager {
     }
 
     private void updateLevelInfoIfChanged(int displayedLevel, int playerBonus) {
+        if (!Configs.CLIENT.showLevelInfo.get()) {
+            levelInfoRenderer.clearTimer();
+            lastDisplayedLevel = displayedLevel;
+            lastPlayerBonus = playerBonus;
+            return;
+        }
         if (shouldUpdateLevelInfo(displayedLevel, playerBonus)) {
             levelInfoRenderer.displayLevelInfo(displayedLevel, playerBonus);
             lastDisplayedLevel = displayedLevel;
