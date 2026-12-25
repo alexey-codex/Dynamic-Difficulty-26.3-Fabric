@@ -41,7 +41,7 @@ public final class LocationBonusUtils {
         int highestBypassing = 0;
         int highestTotalBonus = 0;
 
-        var structureStarts = level.structureManager().startsForStructure(chunkPos, structure -> true);
+        var structureStarts = level.structureManager().startsForStructure(chunkPos.x, chunkPos.z, structure -> true);
 
         for (StructureStart start : structureStarts) {
             if (!start.isValid()) continue;
@@ -97,7 +97,7 @@ public final class LocationBonusUtils {
         ChunkPos chunkPos = ChunkPos.containing(pos);
 
         LocationLevelingSettings.RawSettings result = null;
-        var structureStarts = level.structureManager().startsForStructure(chunkPos, structure -> true);
+        var structureStarts = level.structureManager().startsForStructure(chunkPos.x, chunkPos.z, structure -> true);
 
         for (StructureStart start : structureStarts) {
             if (!start.isValid()) continue;
