@@ -118,6 +118,8 @@
   "dynamic_difficulty.configuration.dimension_title_anchor": "Anchor point",
   "dynamic_difficulty.configuration.dimension_title_x_offset": "X offset",
   "dynamic_difficulty.configuration.dimension_title_y_offset": "Y offset",
+  "dynamic_difficulty.configuration.show_level_info": "Show level info",
+  "dynamic_difficulty.configuration.show_level_info.tooltip": "Display the level/difficulty message when entering an area.",
   "dynamic_difficulty.configuration.level_info_fade_in_time": "Fade in time",
   "dynamic_difficulty.configuration.level_info_display_time": "Display time",
   "dynamic_difficulty.configuration.level_info_fade_out_time": "Fade out time",
