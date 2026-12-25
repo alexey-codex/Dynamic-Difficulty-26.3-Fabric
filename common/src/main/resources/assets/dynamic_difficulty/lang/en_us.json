@@ -1,5 +1,5 @@
 {
-  "dynamic_difficulty.level": "Lv. %s",
+  "dynamic_difficulty.level": "[%s]",
   "dynamic_difficulty.level_info.breakdown": " (Environment: %s, Player: %s)",
   "config.jade.plugin_dynamic_difficulty.level": "Lv.",
   "jade.dynamic_difficulty.tooltip": "Lv.: %d",
