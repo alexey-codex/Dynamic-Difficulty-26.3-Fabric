@@ -43,28 +43,36 @@ public class ConfigClient extends Config {
             "ALWAYS = всегда; LOOKING_AT = при наведении; NEVER = выкл.")
     public ValidatedEnum<RenderBehavior> renderBehavior = new ValidatedEnum<>(RenderBehavior.LOOKING_AT);
 
-    @Comment("Render distance in blocks. / Дальность отображения в блоках.")
+    @Comment("Render distance in blocks.\n" +
+            "Дальность отображения в блоках.")
     public ValidatedDouble renderDistance = new ValidatedDouble(64.0D);
 
-    @Comment("Show Apotheosis tier, if installed. / Показывать тир Apotheosis, если установлен.")
+    @Comment("Show Apotheosis tier, if installed.\n" +
+            "Показывать тир Apotheosis, если установлен.")
     public ValidatedBoolean showApotheosisWorldTier = new ValidatedBoolean(true);
 
-    @Comment("Show Dungeon Difficulty info, if installed. / Показывать сложность Dungeon Difficulty, если установлен.")
+    @Comment("Show Dungeon Difficulty info, if installed.\n" +
+            "Показывать сложность Dungeon Difficulty, если установлен.")
     public ValidatedBoolean showDungeonDifficultyInfo = new ValidatedBoolean(true);
 
-    @Comment("Require line of sight. / Требовать прямую видимость.")
+    @Comment("Require line of sight.\n" +
+            "Требовать прямую видимость.")
     public ValidatedBoolean enableLineOfSightCheck = new ValidatedBoolean(true);
 
-    @Comment("Add levels to mob nameplates. / Добавлять уровни к именам мобов.")
+    @Comment("Add levels to mob nameplates.\n" +
+            "Добавлять уровни к именам мобов.")
     public ValidatedBoolean injectLevelIntoMobs = new ValidatedBoolean(true);
 
-    @Comment("Add levels to player nameplates. / Добавлять уровни к именам игроков.")
+    @Comment("Add levels to player nameplates.\n" +
+            "Добавлять уровни к именам игроков.")
     public ValidatedBoolean injectLevelIntoPlayers = new ValidatedBoolean(true);
 
-    @Comment("Override vanilla mob nameplate visibility. / Игнорировать стандартные правила видимости имён мобов.")
+    @Comment("Override vanilla mob nameplate visibility.\n" +
+            "Игнорировать стандартные правила видимости имён мобов.")
     public ValidatedBoolean overrideMobNameplateVisibility = new ValidatedBoolean(true);
 
-    @Comment("Override vanilla player nameplate visibility. / Игнорировать стандартные правила видимости имён игроков.")
+    @Comment("Override vanilla player nameplate visibility.\n" +
+            "Игнорировать стандартные правила видимости имён игроков.")
     public ValidatedBoolean overridePlayerNameplateVisibility = new ValidatedBoolean(true);
 
     @Comment("\n--- Integrations / Интеграции ---\n" +
@@ -80,138 +88,179 @@ public class ConfigClient extends Config {
             "Show structure names on entry. / Показывать название структуры при входе.")
     public ValidatedBoolean showStructureTitles = new ValidatedBoolean(!DynamicDifficulty.isModLoaded("structurecredits"));
 
-    @Comment("Only show if structure changes difficulty. / Показывать только если структура меняет сложность.")
+    @Comment("Only show if structure changes difficulty.\n" +
+            "Показывать только если структура меняет сложность.")
     public ValidatedBoolean structureTitleOnlyAnnounceIfModified = new ValidatedBoolean(true);
 
-    @Comment("Fade-in time, ticks. / Появление, тики.")
+    @Comment("Fade-in time, ticks.\n" +
+            "Появление, тики.")
     public ValidatedInt structureTitleFadeInTime = new ValidatedInt(10, 100, 0);
 
-    @Comment("Display time, ticks. / Длительность, тики.")
+    @Comment("Display time, ticks.\n" +
+            "Длительность, тики.")
     public ValidatedInt structureTitleDisplayTime = new ValidatedInt(60, 600, 0);
 
-    @Comment("Fade-out time, ticks. / Исчезновение, тики.")
+    @Comment("Fade-out time, ticks.\n" +
+            "Исчезновение, тики.")
     public ValidatedInt structureTitleFadeOutTime = new ValidatedInt(20, 100, 0);
 
-    @Comment("Text color (hex). / Цвет текста (hex).")
+    @Comment("Text color (hex).\n" +
+            "Цвет текста (hex).")
     public ValidatedString structureTitleTextColor = new ValidatedString("FFFFFF");
 
-    @Comment("Text shadow. / Тень текста.")
+    @Comment("Text shadow.\n" +
+            "Тень текста.")
     public ValidatedBoolean structureTitleRenderShadow = new ValidatedBoolean(true);
 
-    @Comment("Text size. / Размер текста.")
+    @Comment("Text size.\n" +
+            "Размер текста.")
     public ValidatedDouble structureTitleTextSize = new ValidatedDouble(2.0D, 5.0D, 0.5D);
 
-    @Comment("Screen anchor. / Положение на экране.")
+    @Comment("Screen anchor.\n" +
+            "Положение на экране.")
     public ValidatedEnum<AnchorPoint> structureTitleAnchor = new ValidatedEnum<>(AnchorPoint.BOTTOM_CENTER);
 
-    @Comment("Horizontal offset. / Смещение по горизонтали.")
+    @Comment("Horizontal offset.\n" +
+            "Смещение по горизонтали.")
     public ValidatedInt structureTitleXOffset = new ValidatedInt(0);
 
-    @Comment("Vertical offset. / Смещение по вертикали.")
+    @Comment("Vertical offset.\n" +
+            "Смещение по вертикали.")
     public ValidatedInt structureTitleYOffset = new ValidatedInt(-82);
 
     @Comment("\n--- Biome Titles / Названия биомов ---\n" +
             "Show biome names on entry. / Показывать название биома при входе.")
     public ValidatedBoolean showBiomeTitles = new ValidatedBoolean(!DynamicDifficulty.isModLoaded("travelerstitles"));
 
-    @Comment("Only show if biome changes difficulty. / Показывать только если биом меняет сложность.")
+    @Comment("Only show if biome changes difficulty.\n" +
+            "Показывать только если биом меняет сложность.")
     public ValidatedBoolean biomeTitleOnlyAnnounceIfModified = new ValidatedBoolean(false);
 
-    @Comment("Fade-in time, ticks. / Появление, тики.")
+    @Comment("Fade-in time, ticks.\n" +
+            "Появление, тики.")
     public ValidatedInt biomeTitleFadeInTime = new ValidatedInt(10, 100, 0);
 
-    @Comment("Display time, ticks. / Длительность, тики.")
+    @Comment("Display time, ticks.\n" +
+            "Длительность, тики.")
     public ValidatedInt biomeTitleDisplayTime = new ValidatedInt(60, 600, 0);
 
-    @Comment("Fade-out time, ticks. / Исчезновение, тики.")
+    @Comment("Fade-out time, ticks.\n" +
+            "Исчезновение, тики.")
     public ValidatedInt biomeTitleFadeOutTime = new ValidatedInt(20, 100, 0);
 
-    @Comment("Text color (hex). / Цвет текста (hex).")
+    @Comment("Text color (hex).\n" +
+            "Цвет текста (hex).")
     public ValidatedString biomeTitleTextColor = new ValidatedString("FFFFFF");
 
-    @Comment("Text shadow. / Тень текста.")
+    @Comment("Text shadow.\n" +
+            "Тень текста.")
     public ValidatedBoolean biomeTitleRenderShadow = new ValidatedBoolean(true);
 
-    @Comment("Text size. / Размер текста.")
+    @Comment("Text size.\n" +
+            "Размер текста.")
     public ValidatedDouble biomeTitleTextSize = new ValidatedDouble(1.4D, 5.0D, 0.5D);
 
-    @Comment("Screen anchor. / Положение на экране.")
+    @Comment("Screen anchor.\n" +
+            "Положение на экране.")
     public ValidatedEnum<AnchorPoint> biomeTitleAnchor = new ValidatedEnum<>(AnchorPoint.TOP_CENTER);
 
-    @Comment("Horizontal offset. / Смещение по горизонтали.")
+    @Comment("Horizontal offset.\n" +
+            "Смещение по горизонтали.")
     public ValidatedInt biomeTitleXOffset = new ValidatedInt(0);
 
-    @Comment("Vertical offset. / Смещение по вертикали.")
+    @Comment("Vertical offset.\n" +
+            "Смещение по вертикали.")
     public ValidatedInt biomeTitleYOffset = new ValidatedInt(-60);
 
-    @Comment("Repeat cooldown, ticks. / Задержка повтора, тики.")
+    @Comment("Repeat cooldown, ticks.\n" +
+            "Задержка повтора, тики.")
     public ValidatedInt biomeTitleCooldownTime = new ValidatedInt(20, 200, 0);
 
-    @Comment("Recent biomes cached. / Количество запоминаемых биомов.")
+    @Comment("Recent biomes cached.\n" +
+            "Количество запоминаемых биомов.")
     public ValidatedInt biomeRecentCacheSize = new ValidatedInt(5, 20, 0);
 
     @Comment("\n--- Dimension Titles / Названия измерений ---\n" +
             "Show dimension name on entry. / Показывать название измерения при входе.")
     public ValidatedBoolean showDimensionTitles = new ValidatedBoolean(!DynamicDifficulty.isModLoaded("travelerstitles"));
 
-    @Comment("Only show if dimension changes difficulty. / Показывать только если измерение меняет сложность.")
+    @Comment("Only show if dimension changes difficulty.\n" +
+            "Показывать только если измерение меняет сложность.")
     public ValidatedBoolean dimensionTitleOnlyAnnounceIfModified = new ValidatedBoolean(false);
 
-    @Comment("Fade-in time, ticks. / Появление, тики.")
+    @Comment("Fade-in time, ticks.\n" +
+            "Появление, тики.")
     public ValidatedInt dimensionTitleFadeInTime = new ValidatedInt(10, 100, 0);
 
-    @Comment("Display time, ticks. / Длительность, тики.")
+    @Comment("Display time, ticks.\n" +
+            "Длительность, тики.")
     public ValidatedInt dimensionTitleDisplayTime = new ValidatedInt(60, 600, 0);
 
-    @Comment("Fade-out time, ticks. / Исчезновение, тики.")
+    @Comment("Fade-out time, ticks.\n" +
+            "Исчезновение, тики.")
     public ValidatedInt dimensionTitleFadeOutTime = new ValidatedInt(20, 100, 0);
 
-    @Comment("Text color (hex). / Цвет текста (hex).")
+    @Comment("Text color (hex).\n" +
+            "Цвет текста (hex).")
     public ValidatedString dimensionTitleTextColor = new ValidatedString("FFFFFF");
 
-    @Comment("Text shadow. / Тень текста.")
+    @Comment("Text shadow.\n" +
+            "Тень текста.")
     public ValidatedBoolean dimensionTitleRenderShadow = new ValidatedBoolean(true);
 
-    @Comment("Text size. / Размер текста.")
+    @Comment("Text size.\n" +
+            "Размер текста.")
     public ValidatedDouble dimensionTitleTextSize = new ValidatedDouble(2.0D, 5.0D, 0.5D);
 
-    @Comment("Screen anchor. / Положение на экране.")
+    @Comment("Screen anchor.\n" +
+            "Положение на экране.")
     public ValidatedEnum<AnchorPoint> dimensionTitleAnchor = new ValidatedEnum<>(AnchorPoint.TOP_CENTER);
 
-    @Comment("Horizontal offset. / Смещение по горизонтали.")
+    @Comment("Horizontal offset.\n" +
+            "Смещение по горизонтали.")
     public ValidatedInt dimensionTitleXOffset = new ValidatedInt(0);
 
-    @Comment("Vertical offset. / Смещение по вертикали.")
+    @Comment("Vertical offset.\n" +
+            "Смещение по вертикали.")
     public ValidatedInt dimensionTitleYOffset = new ValidatedInt(-35);
 
     @Comment("\n--- Level Info / Сообщение об уровне ---\n" +
             "Show difficulty message on area entry. / Показывать уровень сложности при входе в область.")
     public ValidatedBoolean showLevelInfo = new ValidatedBoolean(true);
 
-    @Comment("Fade-in time, ticks. / Появление, тики.")
+    @Comment("Fade-in time, ticks.\n" +
+            "Появление, тики.")
     public ValidatedInt levelInfoFadeInTime = new ValidatedInt(10, 100, 0);
 
-    @Comment("Display time, ticks. / Длительность, тики.")
+    @Comment("Display time, ticks.\n" +
+            "Длительность, тики.")
     public ValidatedInt levelInfoDisplayTime = new ValidatedInt(60, 600, 0);
 
-    @Comment("Fade-out time, ticks. / Исчезновение, тики.")
+    @Comment("Fade-out time, ticks.\n" +
+            "Исчезновение, тики.")
     public ValidatedInt levelInfoFadeOutTime = new ValidatedInt(20, 100, 0);
 
-    @Comment("Text color (hex). / Цвет текста (hex).")
+    @Comment("Text color (hex).\n" +
+            "Цвет текста (hex).")
     public ValidatedString levelInfoTextColor = new ValidatedString("FFFFFF");
 
-    @Comment("Text shadow. / Тень текста.")
+    @Comment("Text shadow.\n" +
+            "Тень текста.")
     public ValidatedBoolean levelInfoRenderShadow = new ValidatedBoolean(true);
 
-    @Comment("Text size. / Размер текста.")
+    @Comment("Text size.\n" +
+            "Размер текста.")
     public ValidatedDouble levelInfoTextSize = new ValidatedDouble(1.4D, 5.0D, 0.5D);
 
-    @Comment("Screen anchor. / Положение на экране.")
+    @Comment("Screen anchor.\n" +
+            "Положение на экране.")
     public ValidatedEnum<AnchorPoint> levelInfoAnchor = new ValidatedEnum<>(AnchorPoint.BOTTOM_CENTER);
 
-    @Comment("Horizontal offset. / Смещение по горизонтали.")
+    @Comment("Horizontal offset.\n" +
+            "Смещение по горизонтали.")
     public ValidatedInt levelInfoXOffset = new ValidatedInt(0);
 
-    @Comment("Vertical offset. / Смещение по вертикали.")
+    @Comment("Vertical offset.\n" +
+            "Смещение по вертикали.")
     public ValidatedInt levelInfoYOffset = new ValidatedInt(-62);
 }
