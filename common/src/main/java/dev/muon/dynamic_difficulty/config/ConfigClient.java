@@ -39,7 +39,8 @@ public class ConfigClient extends Config {
     }
 
     @Comment("--- Mob Level Plates ---\n" +
-            "ALWAYS = always show; LOOKING_AT = show when targeted; NEVER = hide.")
+            "ALWAYS = always show; LOOKING_AT = show when targeted; NEVER = hide.\n" +
+            "Уровни над мобами: ALWAYS = всегда; LOOKING_AT = при наведении; NEVER = скрыть.")
     public ValidatedEnum<RenderBehavior> renderBehavior = new ValidatedEnum<>(RenderBehavior.LOOKING_AT);
 
     @Comment("Maximum distance (in blocks) at which entity level nameplates are rendered.")
@@ -165,7 +166,8 @@ public class ConfigClient extends Config {
     @Comment("Number of recent biomes to cache (prevents spam)")
     public ValidatedInt biomeRecentCacheSize = new ValidatedInt(5, 20, 0);
 
-    @Comment("Show dimension names when entering a world/dimension. Default is off if Traveler's Titles is installed.")
+    @Comment("Show dimension names when entering a world/dimension. Default is off if Traveler's Titles is installed.\n" +
+            "Показывать название измерения при входе. По умолчанию выключено, если установлен Traveler's Titles.")
     public ValidatedBoolean showDimensionTitles = new ValidatedBoolean(!DynamicDifficulty.isModLoaded("travelerstitles"));
 
     @Comment("Only display dimension titles if the dimension modifies leveling\n" +
