@@ -38,13 +38,16 @@ public class EntityRendererMixin {
     )
     @Nullable
     private Component modifyDisplayName(@Nullable Component displayName, Entity entity) {
-        if (displayName == null || !(entity instanceof LivingEntity livingEntity)) {
+        if (!(entity instanceof LivingEntity livingEntity)) {
             return displayName;
         }
-        if (LevelPlateHandler.shouldInjectLevel(livingEntity)) {
-            return LevelPlateHandler.modifyNameTag(displayName, livingEntity);
+        if (!LevelPlateHandler.shouldInjectLevel(livingEntity)) {
+            return displayName;
         }
-        return displayName;
+
+        // Some renderers may provide a null name tag; fall back to the entity's normal display name.
+        Component baseName = displayName != null ? displayName : entity.getDisplayName();
+        return LevelPlateHandler.modifyNameTag(baseName, livingEntity);
     }
 
 }
