@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.muon.dynamic_difficulty.api.LevelingAPI;
 import dev.muon.dynamic_difficulty.client.LevelPlateHandler;
 import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,7 +22,14 @@ public class EntityRendererMixin {
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;shouldShowName(Lnet/minecraft/world/entity/Entity;D)Z")
     )
-    private boolean modifyShouldShowName(boolean original, Entity entity) {
+    private boolean modifyShouldShowName(
+            boolean original,
+            Entity entity,
+            EntityRenderState renderState,
+            float tickProgress,
+            double x,
+            double y
+    ) {
         if (!(entity instanceof LivingEntity living) || !LevelingAPI.shouldShowLevel(living)) {
             return original;
         }
