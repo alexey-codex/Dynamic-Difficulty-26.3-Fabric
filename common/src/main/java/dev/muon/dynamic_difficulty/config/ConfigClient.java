@@ -88,7 +88,8 @@ public class ConfigClient extends Config {
     public ValidatedList<String> hiddenLevelEntities = ValidatedList.ofString(Collections.emptyList());
 
     @Comment("--- Area Notifications ---\n" +
-            "Show structure names when entering structures. Default is off if Structure Credits is installed.")
+            "Show structure names when entering structures. Default is off if Structure Credits is installed.\n" +
+            "Показывать название структуры при входе. По умолчанию выключено, если установлен Structure Credits.")
     public ValidatedBoolean showStructureTitles = new ValidatedBoolean(!DynamicDifficulty.isModLoaded("structurecredits"));
 
     @Comment("Only display structure titles if the structure provides a level bonus\n" +
@@ -202,7 +203,8 @@ public class ConfigClient extends Config {
     @Comment("Y offset from anchor point for dimension title position")
     public ValidatedInt dimensionTitleYOffset = new ValidatedInt(-35);
 
-    @Comment("Show the level/difficulty message when entering an area. Independent of structure and dimension titles.")
+    @Comment("Show the level/difficulty message when entering an area. Independent of structure and dimension titles.\n" +
+            "Показывать сообщение об уровне сложности при входе в область. Не зависит от названий структур и измерений.")
     public ValidatedBoolean showLevelInfo = new ValidatedBoolean(true);
 
     @Comment("--- Level Info Display ---\n" +
