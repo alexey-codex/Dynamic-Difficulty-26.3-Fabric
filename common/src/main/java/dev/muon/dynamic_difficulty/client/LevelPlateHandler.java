@@ -130,7 +130,7 @@ public class LevelPlateHandler {
 
     private static boolean passesCheapGuards(LivingEntity entity, LocalPlayer clientPlayer, Minecraft minecraft) {
         if (clientPlayer == null) return false;
-        if (minecraft.options.hideGui) return false;
+        if (minecraft.options.hideGui().get()) return false;
         if (entity.isVehicle()) return false;
         if (entity == minecraft.getCameraEntity()) return false;
         if (entity.isInvisibleTo(clientPlayer)) return false;
