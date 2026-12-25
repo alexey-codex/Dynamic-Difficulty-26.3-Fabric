@@ -1,0 +1,33 @@
+name: Build Fabric mod
+
+on:
+  push:
+    branches: [ "26.3-fabric" ]
+  pull_request:
+    branches: [ "26.3-fabric" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build Fabric mod
+        run: ./gradlew :fabric:build --stacktrace
+      - name: Upload build artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dynamic-difficulty-fabric-26.3
+          path: fabric/build/libs/*.jar
