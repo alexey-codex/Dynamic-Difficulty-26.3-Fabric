@@ -44,7 +44,7 @@ public abstract class LootTableMixin {
             return;
         }
 
-        Entity entity = context.getOptionalParameter(LootContextParams.THIS_ENTITY);
+        Entity entity = context.getOptional(LootContextParams.THIS_ENTITY);
         if (!(entity instanceof LivingEntity living) || !LevelingAPI.hasLevel(living)) {
             original.call(context, output);
             return;
@@ -94,9 +94,9 @@ public abstract class LootTableMixin {
     @Unique
     @Nullable
     private Player findPlayer(LootContext ctx) {
-        if (ctx.getOptionalParameter(LootContextParams.ATTACKING_ENTITY) instanceof Player p) return p;
-        if (ctx.getOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY) instanceof Player p) return p;
-        if (ctx.getOptionalParameter(LootContextParams.LAST_DAMAGE_PLAYER) != null) return ctx.getOptionalParameter(LootContextParams.LAST_DAMAGE_PLAYER);
+        if (ctx.getOptional(LootContextParams.ATTACKING_ENTITY) instanceof Player p) return p;
+        if (ctx.getOptional(LootContextParams.DIRECT_ATTACKING_ENTITY) instanceof Player p) return p;
+        if (ctx.getOptional(LootContextParams.LAST_DAMAGE_PLAYER) != null) return ctx.getOptional(LootContextParams.LAST_DAMAGE_PLAYER);
         return null;
     }
 }
