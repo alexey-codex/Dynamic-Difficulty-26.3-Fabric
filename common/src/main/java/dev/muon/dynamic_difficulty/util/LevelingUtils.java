@@ -74,7 +74,7 @@ public class LevelingUtils {
 
     public static boolean canHaveLevel(Entity entity) {
         if (!(entity instanceof LivingEntity)) return false;
-        if (entity.getType() == EntityType.PLAYER) return false;
+        if (entity instanceof net.minecraft.world.entity.player.Player) return false;
 
         if (entity instanceof Animal animal && Configs.SYNC.cancelLevelsForPassives.get()) {
             if (entity.getType().builtInRegistryHolder().is(PASSIVE_WHITELIST)) {
