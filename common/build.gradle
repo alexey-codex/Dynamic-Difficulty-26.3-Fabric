@@ -1,9 +1,13 @@
 plugins {
     id 'multiloader-common'
+    id 'net.fabricmc.fabric-loom'
     id 'dev.mixinmcp.decompile'
 }
 
 dependencies {
+    // The common source set contains Minecraft classes. With NeoForge removed,
+    // provide the named Minecraft compile classpath through Fabric Loom.
+    minecraft "com.mojang:minecraft:${minecraft_version}"
     // MixinSquared must be registered before Mixin's annotation processor.
     compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:${mixin_squared_version}"))
     compileOnly(annotationProcessor("net.fabricmc:sponge-mixin:${fabric_mixin_version}"))
