@@ -67,16 +67,17 @@ public class ConfigClient extends Config {
     @Comment("Override vanilla player nameplate visibility. / Игнорировать стандартные правила видимости имён игроков.")
     public ValidatedBoolean overridePlayerNameplateVisibility = new ValidatedBoolean(true);
 
-    @Comment("--- Integrations / Интеграции ---")
-    @Comment("Show levels in Jade. / Показывать уровни в Jade.")
+    @Comment("\n--- Integrations / Интеграции ---\n" +
+            "Show levels in Jade. / Показывать уровни в Jade.")
     public ValidatedBoolean enableJadeIntegration = new ValidatedBoolean(true);
 
-    @Comment("--- Entity Filter / Фильтр существ ---")
-    @Comment("Entity IDs hidden from nameplates; supports 'modid:*'. / ID существ, скрытых в табличках; поддерживает 'modid:*'.")
+    @Comment("\n--- Entity Filter / Фильтр существ ---\n" +
+            "Entity IDs hidden from nameplates; supports 'modid:*'.\n" +
+            "ID существ, скрытых в табличках; поддерживает 'modid:*'.")
     public ValidatedList<String> hiddenLevelEntities = ValidatedList.ofString(Collections.emptyList());
 
-    @Comment("--- Structure Titles / Названия структур ---")
-    @Comment("Show structure names on entry. / Показывать название структуры при входе.")
+    @Comment("\n--- Structure Titles / Названия структур ---\n" +
+            "Show structure names on entry. / Показывать название структуры при входе.")
     public ValidatedBoolean showStructureTitles = new ValidatedBoolean(!DynamicDifficulty.isModLoaded("structurecredits"));
 
     @Comment("Only show if structure changes difficulty. / Показывать только если структура меняет сложность.")
@@ -109,8 +110,8 @@ public class ConfigClient extends Config {
     @Comment("Vertical offset. / Смещение по вертикали.")
     public ValidatedInt structureTitleYOffset = new ValidatedInt(-82);
 
-    @Comment("--- Biome Titles / Названия биомов ---")
-    @Comment("Show biome names on entry. / Показывать название биома при входе.")
+    @Comment("\n--- Biome Titles / Названия биомов ---\n" +
+            "Show biome names on entry. / Показывать название биома при входе.")
     public ValidatedBoolean showBiomeTitles = new ValidatedBoolean(!DynamicDifficulty.isModLoaded("travelerstitles"));
 
     @Comment("Only show if biome changes difficulty. / Показывать только если биом меняет сложность.")
@@ -149,8 +150,8 @@ public class ConfigClient extends Config {
     @Comment("Recent biomes cached. / Количество запоминаемых биомов.")
     public ValidatedInt biomeRecentCacheSize = new ValidatedInt(5, 20, 0);
 
-    @Comment("--- Dimension Titles / Названия измерений ---")
-    @Comment("Show dimension name on entry. / Показывать название измерения при входе.")
+    @Comment("\n--- Dimension Titles / Названия измерений ---\n" +
+            "Show dimension name on entry. / Показывать название измерения при входе.")
     public ValidatedBoolean showDimensionTitles = new ValidatedBoolean(!DynamicDifficulty.isModLoaded("travelerstitles"));
 
     @Comment("Only show if dimension changes difficulty. / Показывать только если измерение меняет сложность.")
@@ -183,8 +184,8 @@ public class ConfigClient extends Config {
     @Comment("Vertical offset. / Смещение по вертикали.")
     public ValidatedInt dimensionTitleYOffset = new ValidatedInt(-35);
 
-    @Comment("--- Level Info / Сообщение об уровне ---")
-    @Comment("Show difficulty message on area entry. / Показывать уровень сложности при входе в область.")
+    @Comment("\n--- Level Info / Сообщение об уровне ---\n" +
+            "Show difficulty message on area entry. / Показывать уровень сложности при входе в область.")
     public ValidatedBoolean showLevelInfo = new ValidatedBoolean(true);
 
     @Comment("Fade-in time, ticks. / Появление, тики.")
