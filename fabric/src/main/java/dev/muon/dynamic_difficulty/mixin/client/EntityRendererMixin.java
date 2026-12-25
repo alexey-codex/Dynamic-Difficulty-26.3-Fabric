@@ -16,8 +16,14 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(EntityRenderer.class)
 public class EntityRendererMixin {
 
+    /*
+     * Minecraft 26.3 moved the shouldShowName call out of extractRenderState
+     * and into EntityRenderer#extractNameTags(Entity, EntityRenderState, float, double, double).
+     * Target that exact overload so the injection remains stable if the simpler
+     * extractNameTags overload changes independently.
+     */
     @ModifyExpressionValue(
-            method = "extractRenderState",
+            method = "extractNameTags(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;FDD)V",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;shouldShowName(Lnet/minecraft/world/entity/Entity;D)Z")
     )
