@@ -8,6 +8,9 @@ dependencies {
     // The common source set contains Minecraft classes. With NeoForge removed,
     // provide the named Minecraft compile classpath through Fabric Loom.
     minecraft "com.mojang:minecraft:${minecraft_version}"
+    // Common sources currently use Fabric API types directly, so expose them while compiling common.
+    compileOnly "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    compileOnly "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     // MixinSquared must be registered before Mixin's annotation processor.
     compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:${mixin_squared_version}"))
     compileOnly(annotationProcessor("net.fabricmc:sponge-mixin:${fabric_mixin_version}"))
