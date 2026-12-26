@@ -2,7 +2,6 @@ package dev.muon.dynamic_difficulty;
 
 import dev.muon.dynamic_difficulty.api.BiomeBonus;
 import dev.muon.dynamic_difficulty.api.LevelingAPI;
-import dev.muon.dynamic_difficulty.api.PlayerLevelProvider;
 import dev.muon.dynamic_difficulty.api.StructureBonus;
 import dev.muon.dynamic_difficulty.config.ConfigSync;
 import dev.muon.dynamic_difficulty.config.Configs;
@@ -20,7 +19,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -33,7 +31,6 @@ import net.minecraft.world.DifficultyInstance;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -72,10 +69,6 @@ public class LevelingSystem {
      * @throws IllegalArgumentException if entity is a player or level is negative
      */
     public static void setAndUpdateLevel(LivingEntity entity, int newLevel) {
-        if (entity instanceof ServerPlayer) {
-            throw new IllegalArgumentException("Cannot set levels on players; use the PlayerLevelProvider system instead");
-        }
-
         if (newLevel < 0) {
             throw new IllegalArgumentException("Level cannot be negative");
         }
@@ -127,15 +120,13 @@ public class LevelingSystem {
         int initialLevel = calculateInitialLevel(entity, settings);
         BonusBreakdown bonuses = calculateAllBonuses(entity, settings);
 
-        int beforeCap = initialLevel + bonuses.nonBypassing();
-        int maxLevel = settings.maxLevel();
-        int capped = (maxLevel > 1) ? Math.min(beforeCap, maxLevel) : beforeCap;
-        if (maxLevel > 1 && capped != beforeCap) {
+        int uncappedLevel = initialLevel + bonuses.nonBypassing() + bonuses.bypassing();
+        int maxLevel = Math.max(1, settings.maxLevel());
+        int finalLevel = Math.min(Math.max(1, uncappedLevel), maxLevel);
+        if (finalLevel != uncappedLevel) {
             DynamicDifficulty.LOGGER.debug("{} capped at max level: {} -> {}",
-                entity.getType().getDescription().getString(), beforeCap, capped);
+                entity.getType().getDescription().getString(), uncappedLevel, finalLevel);
         }
-
-        int finalLevel = Math.max(1, capped + bonuses.bypassing());
         DynamicDifficulty.LOGGER.debug("{} level calculated: base={}, non-bypassing={}, capped={}, bypassing={}, final={}",
             entity.getType().getDescription().getString(),
             initialLevel, bonuses.nonBypassing(), capped, bonuses.bypassing(), finalLevel);
@@ -143,7 +134,8 @@ public class LevelingSystem {
     }
 
     private static int getFixedLevel(LivingEntity entity) {
-        return getLevelingSettings(entity).startingLevel();
+        LevelingSettings settings = getLevelingSettings(entity);
+        return Math.min(Math.max(1, settings.startingLevel()), Math.max(1, settings.maxLevel()));
     }
 
     private static int calculateInitialLevel(LivingEntity entity, LevelingSettings settings) {
@@ -184,20 +176,13 @@ public class LevelingSystem {
         return Math.max(1, baseLevel);
     }
 
-    /**
-     * Computes structure, biome, and player bonuses in a single pass and splits them
-     * into bypassing vs non-bypassing totals.
-     *
-     * <p>Structure and biome detection each fire one lookup; player aggregation runs once.
-     * Player bonus lands in the bypassing or non-bypassing slot per {@code playerLevelBypassesCap}.
-     */
+    /** Computes structure and biome bonuses in a single pass. */
     private static BonusBreakdown calculateAllBonuses(LivingEntity entity, LevelingSettings settings) {
         if (!(entity.level() instanceof ServerLevel serverLevel)) return BonusBreakdown.EMPTY;
 
         DimensionLevelingSettings.ApplyLevelBonuses applyBonuses = settings.applyLevelBonuses();
         boolean applyBiome = applyBonuses == null || applyBonuses.biome();
         boolean applyStructure = applyBonuses == null || applyBonuses.structure();
-        boolean applyPlayer = applyBonuses == null || applyBonuses.player();
 
         BlockPos pos = entity.blockPosition();
         StructureBonus structureResult = LocationBonusUtils.getStructureAt(serverLevel, pos, true);
@@ -212,24 +197,6 @@ public class LevelingSystem {
         if (applyBiome) {
             nonBypassing += biomeResult.nonBypassingBonus();
             bypassing += biomeResult.bypassingBonus();
-        }
-
-        int playerBonus = 0;
-        if (applyPlayer && Configs.SYNC.applyPlayerBasedLeveling.get()) {
-            playerBonus = getLevelsFromNearbyPlayers(serverLevel, entity, settings);
-            if (Configs.SYNC.playerLevelBypassesCap.get()) {
-                bypassing += playerBonus;
-            } else {
-                nonBypassing += playerBonus;
-            }
-        }
-
-        if (nonBypassing > 0 || bypassing > 0) {
-            DynamicDifficulty.LOGGER.debug("{} bonuses: structure(nb={}, b={}), biome(nb={}, b={}), player={} (applyB={}, applyS={}, applyP={})",
-                entity.getType().getDescription().getString(),
-                applyStructure ? structureResult.nonBypassingBonus() : 0, applyStructure ? structureResult.bypassingBonus() : 0,
-                applyBiome ? biomeResult.nonBypassingBonus() : 0, applyBiome ? biomeResult.bypassingBonus() : 0,
-                playerBonus, applyBiome, applyStructure, applyPlayer);
         }
 
         return new BonusBreakdown(nonBypassing, bypassing);
