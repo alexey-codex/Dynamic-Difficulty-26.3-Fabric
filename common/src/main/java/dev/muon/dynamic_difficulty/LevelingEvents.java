@@ -73,13 +73,6 @@ public class LevelingEvents {
         }
     }
 
-    // Kept as empty platform event targets for compatibility; players have no levels.
-    public static void onPlayerLoggedIn(ServerPlayer player) {}
-    public static void onPlayerRespawn(ServerPlayer player) {}
-    public static void onPlayerChangeDimension(ServerPlayer player) {}
-    public static void onPlayerClone(ServerPlayer player) {}
-    public static void onPlayerDeath(ServerPlayer player) {}
-
     public static void onPlayerLoggedOut(ServerPlayer player) {
         PlayerLocationTracker.cleanupPlayer(player.getUUID());
         DynamicDifficulty.LOGGER.debug("Cleaned up location tracking for disconnected player: {}",
