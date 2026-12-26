@@ -218,7 +218,7 @@ public class ConfigClient extends Config {
 
     @Comment("\n--- Level Info / Сообщение об уровне ---\n" +
             "Show difficulty message on area entry. / Показывать уровень сложности при входе в область.")
-    public ValidatedBoolean showLevelInfo = new ValidatedBoolean(false);
+    public ValidatedBoolean showLevelInfo = new ValidatedBoolean(true);
 
     @Comment("Do not show the temporary level notification when entering a biome. The persistent HUD still updates.\\n" +
             "Не показывать временное уведомление об уровне при переходе в новый биом. Постоянный индикатор продолжает обновляться.")
