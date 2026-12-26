@@ -110,7 +110,7 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
 
     // Pixel-art textures keep the full frame and all four crystals tier-colored.
     private static final int MEDALLION_SIZE = 40;
-    private static final int MEDALLION_TEXTURE_SIZE = 48;
+    private static final int MEDALLION_TEXTURE_SIZE = 32;
     private static final int MEDALLION_X = 8;
     private static final int MEDALLION_Y = 8;
     private static final Identifier MEDALLION_GREEN = Identifier.fromNamespaceAndPath(
@@ -125,7 +125,7 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
             "dynamic_difficulty", "textures/gui/medallion_purple.png");
 
     /**
-     * Draws one symmetric 48x48 pixel-art medallion. The metal remains bronze;
+     * Draws the supplied 32x32 pixel-art rank texture. The metal remains bronze;
      * the inner ring and all four gems use only the selected tier color.
      * The medallion is static. Only the number performs one heartbeat on change.
      */
