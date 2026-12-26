@@ -5,7 +5,6 @@
   "plugin": "dev.muon.dynamic_difficulty.MixinConfigPluginNeoForge",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "compat.puffish_skills.SkillsModMixin"
   ],
   "client": [
     "compat.healthbars.HealthTrackerRenderStateMixin"
