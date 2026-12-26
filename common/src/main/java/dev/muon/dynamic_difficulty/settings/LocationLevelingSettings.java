@@ -36,7 +36,6 @@ public record LocationLevelingSettings(
         float levelsPerLocalDifficulty,
         int randomLevelBonus,
         @Nullable Map<Attribute, AttributeModifier> attributeModifiers,
-        @Nullable Double playerLevelMultiplier,
         @Nullable DimensionLevelingSettings.ApplyLevelBonuses applyLevelBonuses,
         int levelBonus,
         boolean bypassesCap)
@@ -57,7 +56,6 @@ public record LocationLevelingSettings(
             Optional<Float> levelsPerLocalDifficulty,
             Optional<Integer> randomLevelBonus,
             Optional<Map<Attribute, AttributeModifier>> attributeModifiers,
-            Optional<Double> playerLevelMultiplier,
             int levelBonus,
             boolean bypassesCap
     ) {
@@ -77,7 +75,6 @@ public record LocationLevelingSettings(
                     levelsPerLocalDifficulty.orElse(prior.levelsPerLocalDifficulty()),
                     randomLevelBonus.orElse(prior.randomLevelBonus()),
                     attributeModifiers.orElse(prior.attributeModifiers()),
-                    playerLevelMultiplier.orElse(prior.playerLevelMultiplier()),
                     prior.applyLevelBonuses(),
                     levelBonus,
                     bypassesCap
@@ -104,7 +101,6 @@ public record LocationLevelingSettings(
                     maxOptional(levelsPerLocalDifficulty, other.levelsPerLocalDifficulty),
                     maxOptional(randomLevelBonus, other.randomLevelBonus),
                     mergeAttributeModifiers(attributeModifiers, other.attributeModifiers),
-                    maxOptional(playerLevelMultiplier, other.playerLevelMultiplier),
                     0,
                     false
             );
@@ -156,7 +152,6 @@ public record LocationLevelingSettings(
                 Codec.FLOAT.optionalFieldOf("levels_per_local_difficulty").forGetter(RawSettings::levelsPerLocalDifficulty),
                 Codec.INT.optionalFieldOf("random_level_bonus").forGetter(RawSettings::randomLevelBonus),
                 ATTRIBUTE_MODIFIERS_CODEC.optionalFieldOf("attribute_modifiers").forGetter(RawSettings::attributeModifiers),
-                Codec.DOUBLE.optionalFieldOf("player_level_multiplier").forGetter(RawSettings::playerLevelMultiplier),
                 Codec.INT.optionalFieldOf("level_bonus", 0).forGetter(RawSettings::levelBonus),
                 Codec.BOOL.optionalFieldOf("bypasses_cap", bypassesCapDefault).forGetter(RawSettings::bypassesCap)
         ).apply(instance, RawSettings::new));
