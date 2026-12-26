@@ -21,7 +21,9 @@ public class LevelPlateHandler {
     /** Mob-only nameplate injection. Player nameplates are never modified. */
     public static boolean shouldInjectLevel(LivingEntity entity) {
         return !(entity instanceof net.minecraft.world.entity.player.Player)
-                && Configs.CLIENT.injectLevelIntoMobs.get();
+                && Configs.CLIENT.injectLevelIntoMobs.get()
+                && LevelingAPI.hasLevel(entity)
+                && LevelingAPI.shouldShowLevel(entity);
     }
 
     /** When false, vanilla decides when the nameplate is shown (sneaking, spectator, etc.). */
@@ -44,7 +46,7 @@ public class LevelPlateHandler {
             return originalName;
         }
         
-        int entityLevel = getDisplayedLevel(entity);
+        int entityLevel = LevelingAPI.getLevel(entity);
 
         MutableComponent fullDisplayName = originalName.copy();
 
@@ -64,14 +66,14 @@ public class LevelPlateHandler {
      * Smooth level-only gradient. The effective level is clamped to [1, maxLevel],
      * so levels above the configured cap use exactly the max-level color.
      */
-    public static int getDisplayedLevel(LivingEntity entity) {
+    public static int getGradientLevel(LivingEntity entity) {
         int maxLevel = Math.max(1, Configs.SYNC.maxLevel.get());
         return Math.max(1, Math.min(LevelingAPI.getLevel(entity), maxLevel));
     }
 
     public static int getLevelColor(LivingEntity entity) {
         int maxLevel = Math.max(1, Configs.SYNC.maxLevel.get());
-        int level = getDisplayedLevel(entity);
+        int level = getGradientLevel(entity);
         float progress = maxLevel <= 1 ? 1.0F : (level - 1.0F) / (maxLevel - 1.0F);
 
         // Green -> yellow -> red, smoothly interpolated across the full level range.
