@@ -84,7 +84,7 @@ public class LevelPlateHandler {
         int level = Math.max(1, Math.min(rawLevel, maxLevel));
         int tier = Math.min(4, ((level - 1) * 5) / maxLevel);
         return switch (tier) {
-            case 0 -> 0xFFFFFFFF; // White
+            case 0 -> 0xFF55FF55; // Green
             case 1 -> 0xFFFFAA00; // Gold
             case 2 -> 0xFFFF5500; // Orange
             case 3 -> 0xFFFF2222; // Red
