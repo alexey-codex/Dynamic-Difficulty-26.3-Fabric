@@ -105,7 +105,7 @@ public class LocationEntry implements CustomPacketPayload {
                 manager.displayBiomeTitle(msg.locationId, totalBonus, msg.baseLevel, msg.displayedLevel);
                 break;
             case DIMENSION:
-                manager.displayDimensionTitle(msg.locationId, msg.baseLevel, msg.playerBonus, msg.displayedLevel);
+                manager.displayDimensionTitle(msg.locationId, msg.baseLevel, msg.displayedLevel);
                 break;
         }
     }
