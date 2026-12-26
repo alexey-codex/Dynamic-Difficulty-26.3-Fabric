@@ -181,7 +181,7 @@ public class LevelingUtils {
             LevelingSettings settings) {
         int beforeCap = baseLevel + structureBonus.nonBypassingBonus() + biomeBonus.nonBypassingBonus();
         int maxLevel = settings.maxLevel();
-        int capped = maxLevel > 1 ? Math.min(beforeCap, maxLevel) : beforeCap;
+        int capped = maxLevel > 0 ? Math.min(beforeCap, maxLevel) : beforeCap;
         return Math.max(1, capped + structureBonus.bypassingBonus() + biomeBonus.bypassingBonus());
     }
 
