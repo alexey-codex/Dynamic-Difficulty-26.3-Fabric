@@ -107,8 +107,9 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
     }
 
     /**
-     * Draws a compact medieval level medallion. The frame color marks the
-     * current difficulty tier; a short pulse highlights every level change.
+     * Compact rendering inspired by the selected ornate medieval medallion:
+     * bronze/silver frame, dark stone face, four crystal settings and a
+     * difficulty-colored inner ring. The geometry stays fixed for every level.
      */
     public void renderPersistentLevel(GuiGraphicsExtractor guiGraphics) {
         if (!Configs.CLIENT.showPersistentLevel.get() || persistentLevelInfo == null) {
@@ -118,65 +119,80 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
         guiGraphics.nextStratum();
         Font fontRenderer = Minecraft.getInstance().font;
 
-        final int size = 32;
         final int x = 8;
         final int y = 8;
-        final int cx = x + size / 2;
-        final int cy = y + size / 2;
+        final int size = 36;
+        final int centerX = x + size / 2;
+        final int centerY = y + size / 2;
 
         int levelColor = getLevelFrameColor(persistentLevel);
         long elapsed = System.currentTimeMillis() - levelChangeAnimationStart;
         float animationProgress = elapsed >= 0 && elapsed < LEVEL_CHANGE_ANIMATION_MS
                 ? 1.0F - (float) elapsed / LEVEL_CHANGE_ANIMATION_MS : 0.0F;
+        float pulse = animationProgress > 0.0F
+                ? (float) Math.sin(animationProgress * Math.PI) : 0.0F;
 
-        // A brief colored halo pulses behind the medallion after a level change.
-        if (animationProgress > 0.0F) {
-            float pulse = (float) Math.sin(animationProgress * Math.PI);
-            int alpha = Math.max(0, Math.min(150, (int) (pulse * 150.0F)));
-            int haloColor = (alpha << 24) | (levelColor & 0x00FFFFFF);
-            drawCompactMedallionLayer(guiGraphics, x - 2, y - 2, haloColor);
+        // Deep drop shadow and layered bronze/silver outer housing.
+        drawMedallionLayer(guiGraphics, x + 2, y + 3, 0x90000000);
+        drawMedallionLayer(guiGraphics, x, y, 0xFF17110F);
+        drawMedallionLayer(guiGraphics, x + 1, y + 1, 0xFF563A2B);
+        drawMedallionLayer(guiGraphics, x + 2, y + 2, 0xFFC49A70);
+        drawMedallionLayer(guiGraphics, x + 3, y + 3, 0xFF655044);
+        drawMedallionLayer(guiGraphics, x + 4, y + 4, 0xFF211B1B);
+
+        // The inner ring is the exact same five-step color as mob nameplates.
+        drawMedallionLayer(guiGraphics, x + 5, y + 5, levelColor);
+        if (pulse > 0.0F) {
+            int glowAlpha = Math.min(150, (int) (pulse * 150.0F));
+            int glow = (glowAlpha << 24) | (levelColor & 0x00FFFFFF);
+            drawMedallionLayer(guiGraphics, x + 5, y + 5, glow);
         }
 
-        drawCompactMedallionLayer(guiGraphics, x + 2, y + 2, 0x90000000);
-        drawCompactMedallionLayer(guiGraphics, x, y, 0xFF160A08);
-        drawCompactMedallionLayer(guiGraphics, x + 1, y + 1, shadeColor(levelColor, 0.52F));
-        drawCompactMedallionLayer(guiGraphics, x + 2, y + 2, levelColor);
-        drawCompactMedallionLayer(guiGraphics, x + 4, y + 4, 0xFF32130F);
-        drawCompactMedallionLayer(guiGraphics, x + 5, y + 5, 0xFF4A1D16);
+        // Recessed charcoal stone center.
+        drawMedallionLayer(guiGraphics, x + 7, y + 7, 0xFF171719);
+        drawMedallionLayer(guiGraphics, x + 8, y + 8, 0xFF202023);
 
-        if (animationProgress > 0.0F) {
-            int glintX = x + 4 + (int) ((1.0F - animationProgress) * 20.0F);
-            guiGraphics.fill(glintX, y + 4, glintX + 3, y + 6, 0xFFFFE6B0);
-        }
+        // Four small crystal settings at the cardinal points.
+        int crystal = pulse > 0.0F ? 0xFFFFFFFF : 0xFFE6D9FF;
+        drawCrystal(guiGraphics, centerX, y + 5, crystal);
+        drawCrystal(guiGraphics, centerX, y + size - 5, crystal);
+        drawCrystal(guiGraphics, x + 5, centerY, crystal);
+        drawCrystal(guiGraphics, x + size - 5, centerY, crystal);
 
+        // Center the number independently of its digit count.
         int textWidth = fontRenderer.width(persistentLevelInfo);
         int textHeight = fontRenderer.lineHeight;
-        int textX = cx - textWidth / 2;
-        int textY = cy - textHeight / 2;
-        guiGraphics.text(fontRenderer, persistentLevelInfo, textX, textY, 0xFFFFE2B0, true);
+        int textX = centerX - textWidth / 2;
+        int textY = centerY - textHeight / 2;
+        guiGraphics.text(fontRenderer, persistentLevelInfo, textX, textY, 0xFFF5F0E8, true);
     }
 
     private int getLevelFrameColor(int level) {
         return LevelPlateHandler.getLevelColor(level);
     }
 
-    private int shadeColor(int argb, float factor) {
-        int red = (int) (((argb >> 16) & 0xFF) * factor);
-        int green = (int) (((argb >> 8) & 0xFF) * factor);
-        int blue = (int) ((argb & 0xFF) * factor);
-        return 0xFF000000 | (red << 16) | (green << 8) | blue;
+    private void drawCrystal(GuiGraphicsExtractor guiGraphics, int centerX, int centerY, int color) {
+        // Tiny diamond-shaped crystal with a dark metal setting.
+        guiGraphics.fill(centerX - 3, centerY - 2, centerX + 3, centerY + 2, 0xFF30231D);
+        guiGraphics.fill(centerX - 2, centerY - 3, centerX + 2, centerY + 3, 0xFF8F735B);
+        guiGraphics.fill(centerX - 1, centerY - 2, centerX + 1, centerY + 2, color);
+        guiGraphics.fill(centerX - 1, centerY - 2, centerX, centerY, 0xFFFFFFFF);
     }
 
-    private void drawCompactMedallionLayer(GuiGraphicsExtractor guiGraphics, int x, int y, int color) {
-        guiGraphics.fill(x + 11, y, x + 21, y + 2, color);
-        guiGraphics.fill(x + 6, y + 2, x + 26, y + 4, color);
-        guiGraphics.fill(x + 3, y + 4, x + 29, y + 7, color);
-        guiGraphics.fill(x + 1, y + 7, x + 31, y + 11, color);
-        guiGraphics.fill(x, y + 11, x + 32, y + 21, color);
-        guiGraphics.fill(x + 1, y + 21, x + 31, y + 25, color);
-        guiGraphics.fill(x + 3, y + 25, x + 29, y + 28, color);
-        guiGraphics.fill(x + 6, y + 28, x + 26, y + 30, color);
-        guiGraphics.fill(x + 11, y + 30, x + 21, y + 32, color);
+    /**
+     * Draws a fixed 36px stepped circle. Nested layers create the beveled
+     * metal silhouette while keeping the HUD crisp at Minecraft GUI scale.
+     */
+    private void drawMedallionLayer(GuiGraphicsExtractor guiGraphics, int x, int y, int color) {
+        guiGraphics.fill(x + 13, y, x + 23, y + 2, color);
+        guiGraphics.fill(x + 8, y + 2, x + 28, y + 4, color);
+        guiGraphics.fill(x + 4, y + 4, x + 32, y + 7, color);
+        guiGraphics.fill(x + 2, y + 7, x + 34, y + 11, color);
+        guiGraphics.fill(x + 1, y + 11, x + 35, y + 25, color);
+        guiGraphics.fill(x + 2, y + 25, x + 34, y + 29, color);
+        guiGraphics.fill(x + 4, y + 29, x + 32, y + 32, color);
+        guiGraphics.fill(x + 8, y + 32, x + 28, y + 34, color);
+        guiGraphics.fill(x + 13, y + 34, x + 23, y + 36, color);
     }
 
     public void clearAll() {
