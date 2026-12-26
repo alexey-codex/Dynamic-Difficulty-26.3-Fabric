@@ -39,6 +39,7 @@ public class LevelingSystem {
             DynamicDifficulty.id("fixed_level_entities"));
 
     public static boolean hasLevel(Entity entity) {
+        if (entity instanceof net.minecraft.world.entity.player.Player) return false;
         if (entity instanceof LivingEntity living) {
             return DynamicDifficulty.getHelper().getLevelAttachmentHelper().hasLevel(living);
         }
@@ -49,6 +50,7 @@ public class LevelingSystem {
      * @return the entity's level, or 1 if no level is set.
      */
     public static int getLevel(LivingEntity entity) {
+        if (entity instanceof net.minecraft.world.entity.player.Player) return 1;
         return DynamicDifficulty.getHelper().getLevelAttachmentHelper().getLevel(entity);
     }
 
