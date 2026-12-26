@@ -61,7 +61,7 @@ public class ConfigClient extends Config {
 
     @Comment("Add levels to mob nameplates.\n" +
             "Добавлять уровни к именам мобов.")
-    public ValidatedBoolean injectLevelIntoMobs = new ValidatedBoolean(true);
+    public ValidatedBoolean injectLevelIntoMobs = new ValidatedBoolean(false);
 
     @Comment("Override vanilla mob nameplate visibility.\n" +
             "Игнорировать стандартные правила видимости имён мобов.")
@@ -69,7 +69,7 @@ public class ConfigClient extends Config {
 
     @Comment("\n--- Integrations / Интеграции ---\n" +
             "Show levels in Jade. / Показывать уровни в Jade.")
-    public ValidatedBoolean enableJadeIntegration = new ValidatedBoolean(true);
+    public ValidatedBoolean enableJadeIntegration = new ValidatedBoolean(false);
 
     @Comment("\n--- Entity Filter / Фильтр существ ---\n" +
             "Entity IDs hidden from nameplates; supports 'modid:*'.\n" +
@@ -219,6 +219,14 @@ public class ConfigClient extends Config {
     @Comment("\n--- Level Info / Сообщение об уровне ---\n" +
             "Show difficulty message on area entry. / Показывать уровень сложности при входе в область.")
     public ValidatedBoolean showLevelInfo = new ValidatedBoolean(false);
+
+    @Comment("Do not show the temporary level notification when entering a biome. The persistent HUD still updates.\\n" +
+            "Не показывать временное уведомление об уровне при переходе в новый биом. Постоянный индикатор продолжает обновляться.")
+    public ValidatedBoolean disableBiomeLevelInfo = new ValidatedBoolean(true);
+
+    @Comment("Keep the current area level visible in the top-left corner.\\n" +
+            "Постоянно показывать текущий уровень области в левом верхнем углу.")
+    public ValidatedBoolean showPersistentLevel = new ValidatedBoolean(true);
 
     @Comment("Fade-in time, ticks.\n" +
             "Появление, тики.")
