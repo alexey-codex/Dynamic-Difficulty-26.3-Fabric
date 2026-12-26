@@ -7,13 +7,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.ARGB;
 
 public class LevelInfoRenderer extends TitleRenderer<Void> {
     private static final int NO_RECENT_ENTRY_TRACKING = 0;
 
     private Component displayedLevelInfo = null;
+    private Component persistentLevelInfo = null;
 
     public LevelInfoRenderer() {
         super(
@@ -89,6 +89,48 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
         guiGraphics.text(fontRenderer, displayedLevelInfo, xOffsetValue, yOffsetValue,
                 color, renderShadow.get());
         guiGraphics.pose().popMatrix();
+    }
+
+    /**
+     * Stores the latest area level for the always-visible HUD.
+     */
+    public void setPersistentLevel(int displayedLevel) {
+        persistentLevelInfo = Component.literal("Lv. " + displayedLevel);
+    }
+
+    /**
+     * Draws a compact Minecraft-style panel in the top-left corner.
+     * This HUD is independent from the temporary area-entry notification.
+     */
+    public void renderPersistentLevel(GuiGraphicsExtractor guiGraphics) {
+        if (!Configs.CLIENT.showPersistentLevel.get() || persistentLevelInfo == null) {
+            return;
+        }
+
+        guiGraphics.nextStratum();
+        Font fontRenderer = Minecraft.getInstance().font;
+        int x = 8;
+        int y = 8;
+        int textWidth = fontRenderer.width(persistentLevelInfo);
+        int textHeight = fontRenderer.lineHeight;
+
+        int left = x - 5;
+        int top = y - 4;
+        int right = x + textWidth + 5;
+        int bottom = y + textHeight + 4;
+
+        // Dark translucent panel with a restrained gold pixel border.
+        guiGraphics.fill(left, top, right, bottom, 0xB0101010);
+        guiGraphics.fill(left, top, right, top + 1, 0xFFD4AF58);
+        guiGraphics.fill(left, bottom - 1, right, bottom, 0xFFD4AF58);
+        guiGraphics.fill(left, top, left + 1, bottom, 0xFFD4AF58);
+        guiGraphics.fill(right - 1, top, right, bottom, 0xFFD4AF58);
+        guiGraphics.text(fontRenderer, persistentLevelInfo, x, y, 0xFFFFD66E, true);
+    }
+
+    public void clearAll() {
+        clearTimer();
+        persistentLevelInfo = null;
     }
 
     public void displayLevelInfo(int displayedLevel) {
