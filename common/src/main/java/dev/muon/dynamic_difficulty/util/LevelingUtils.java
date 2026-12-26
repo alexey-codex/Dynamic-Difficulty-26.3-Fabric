@@ -172,8 +172,7 @@ public class LevelingUtils {
      * @param baseLevel The base level (starting level + distance + day bonuses)
      * @param structureBonus The structure bonus info
      * @param biomeBonus The biome bonus info
-     * @param playerBonus The player bonus
-     * @param settings The chain-resolved leveling settings at the position (provides {@code maxLevel})
+         * @param settings The chain-resolved leveling settings at the position (provides {@code maxLevel})
      * @return The final level after applying max level cap and bypassing bonuses
      */
     public static int calculateFinalDisplayLevel(
@@ -181,10 +180,10 @@ public class LevelingUtils {
             StructureBonus structureBonus,
             BiomeBonus biomeBonus,
             LevelingSettings settings) {
-        int uncappedLevel = baseLevel
-                + structureBonus.nonBypassingBonus() + structureBonus.bypassingBonus()
-                + biomeBonus.nonBypassingBonus() + biomeBonus.bypassingBonus();
-        return Math.min(Math.max(1, uncappedLevel), Math.max(1, settings.maxLevel()));
+        int beforeCap = baseLevel + structureBonus.nonBypassingBonus() + biomeBonus.nonBypassingBonus();
+        int maxLevel = settings.maxLevel();
+        int capped = maxLevel > 1 ? Math.min(beforeCap, maxLevel) : beforeCap;
+        return Math.max(1, capped + structureBonus.bypassingBonus() + biomeBonus.bypassingBonus());
     }
 
     /**
@@ -203,8 +202,7 @@ public class LevelingUtils {
      *
      * <p>This is the base level before:
      * <ul>
-     *   <li>Player-based scaling (nearby player level bonuses)</li>
-     *   <li>Structure / biome additive bonuses</li>
+     *     *   <li>Structure / biome additive bonuses</li>
      *   <li>Random variation</li>
      * </ul>
      */
