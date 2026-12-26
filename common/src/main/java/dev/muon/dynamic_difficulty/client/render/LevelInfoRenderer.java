@@ -125,7 +125,7 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
         final int cy = y + size / 2;
 
         int levelColor = getLevelFrameColor(persistentLevel);
-        long elapsed = Util.getMillis() - levelChangeAnimationStart;
+        long elapsed = System.currentTimeMillis() - levelChangeAnimationStart;
         float animationProgress = elapsed >= 0 && elapsed < LEVEL_CHANGE_ANIMATION_MS
                 ? 1.0F - (float) elapsed / LEVEL_CHANGE_ANIMATION_MS : 0.0F;
 
