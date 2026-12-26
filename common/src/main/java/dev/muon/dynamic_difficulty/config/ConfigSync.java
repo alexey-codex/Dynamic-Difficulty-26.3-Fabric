@@ -10,6 +10,7 @@ import me.fzzyhmstrs.fzzy_config.validation.collection.ValidatedList;
 import me.fzzyhmstrs.fzzy_config.validation.minecraft.ValidatedIdentifier;
 import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedAny;
 import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedBoolean;
+import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedEnum;
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedDouble;
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedInt;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -66,7 +67,7 @@ public class ConfigSync extends Config {
             "Base level for all entities")
     public ValidatedInt startingLevel = new ValidatedInt(1);
 
-    @Comment("Maximum level cap (0 for unlimited)")
+    @Comment("Maximum mob level used by the leveling system and level-color gradient.")
     public ValidatedInt maxLevel = new ValidatedInt(50, 10000, 1);
 
     @Comment("Random bonus levels added to entities (0-value)")
