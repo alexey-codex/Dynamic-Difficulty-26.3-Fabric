@@ -201,7 +201,7 @@ public class LevelingUtils {
      *
      * <p>This is the base level before:
      * <ul>
-     *     *   <li>Structure / biome additive bonuses</li>
+     *   <li>Structure / biome additive bonuses</li>
      *   <li>Random variation</li>
      * </ul>
      */
