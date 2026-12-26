@@ -1,8 +1,6 @@
 package dev.muon.dynamic_difficulty;
 
-import dev.muon.dynamic_difficulty.api.LevelingAPI;
 import dev.muon.dynamic_difficulty.attribute.ModAttributesNeoForge;
-import dev.muon.dynamic_difficulty.compat.puffish.PuffishSkillsProviderNeoForge;
 import dev.muon.dynamic_difficulty.config.Configs;
 import dev.muon.dynamic_difficulty.item.ModItemsNeoForge;
 import dev.muon.dynamic_difficulty.loot.condition.ModLootConditionsNeoForge;
@@ -24,10 +22,6 @@ public class DynamicDifficultyNeoForge {
         DynamicDifficulty.setHelper(new PlatformHelperNeoForge());
 
         DynamicDifficulty.init();
-
-        if (DynamicDifficulty.isModLoaded("puffish_skills")) {
-            LevelingAPI.registerPlayerLevelProvider(new PuffishSkillsProviderNeoForge());
-        }
 
         ModAttributesNeoForge.REGISTRY.register(eventBus);
         ModItemsNeoForge.REGISTRY.register(eventBus);
