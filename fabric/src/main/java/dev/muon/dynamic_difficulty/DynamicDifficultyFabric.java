@@ -1,8 +1,6 @@
 package dev.muon.dynamic_difficulty;
 
-import dev.muon.dynamic_difficulty.api.LevelingAPI;
 import dev.muon.dynamic_difficulty.attribute.ModAttributesFabric;
-import dev.muon.dynamic_difficulty.compat.puffish.PuffishSkillsProviderFabric;
 import dev.muon.dynamic_difficulty.config.Configs;
 import dev.muon.dynamic_difficulty.data.*;
 import dev.muon.dynamic_difficulty.item.ModItemsFabric;
@@ -33,9 +31,6 @@ public class DynamicDifficultyFabric implements ModInitializer {
                         ResourcePackActivationType.DEFAULT_ENABLED
                 );
             });
-        }
-        if (DynamicDifficulty.isModLoaded("puffish_skills")) {
-            LevelingAPI.registerPlayerLevelProvider(new PuffishSkillsProviderFabric());
         }
 
         // Register attachment types early - MUST happen before networking to ensure
