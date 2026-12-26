@@ -1,0 +1,49 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "nova_structures:nether_skeleton_camp_crimson",
+      "required": false
+    },
+    {
+      "id": "nova_structures:nether_skeleton_camp_fort",
+      "required": false
+    },
+    {
+      "id": "nova_structures:nether_skeleton_camp_soul",
+      "required": false
+    },
+    {
+      "id": "nova_structures:nether_skeleton_camp_warped",
+      "required": false
+    },
+    {
+      "id": "nova_structures:badlands_miner_outpost",
+      "required": false
+    },
+    {
+      "id": "nova_structures:stray_outlook",
+      "required": false
+    },
+    {
+      "id": "nova_structures:cave_chamber_dungeon_colony",
+      "required": false
+    },
+    {
+      "id": "nova_structures:trial_dungeon",
+      "required": false
+    },
+    {
+      "id": "nova_structures:jungle_ruins",
+      "required": false
+    },
+    {
+      "id": "nova_structures:dappled_townhall",
+      "required": false
+    },
+    {
+      "id": "nova_structures:hamlet",
+      "required": false
+    }
+  ]
+}

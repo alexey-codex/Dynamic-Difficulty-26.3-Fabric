@@ -2,7 +2,7 @@ name: Build Fabric mod
 
 on:
   push:
-    branches: [ "26.3-fabric", "fix/mob-nameplate-level-fallback" ]
+    branches: [ "26.3-fabric", "fix/mob-nameplate-level-fallback", "feature/persistent-level-hud" ]
   pull_request:
     branches: [ "26.3-fabric" ]
   workflow_dispatch:

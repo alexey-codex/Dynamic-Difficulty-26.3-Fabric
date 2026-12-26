@@ -72,21 +72,24 @@ public class LevelPlateHandler {
     }
 
     public static int getLevelColor(LivingEntity entity) {
-        int maxLevel = Math.max(1, Configs.SYNC.maxLevel.get());
-        int level = getGradientLevel(entity);
-        float progress = maxLevel <= 1 ? 1.0F : (level - 1.0F) / (maxLevel - 1.0F);
+        return getLevelColor(LevelingAPI.getLevel(entity));
+    }
 
-        // Green -> yellow -> red, smoothly interpolated across the full level range.
-        int red;
-        int green;
-        if (progress <= 0.5F) {
-            red = Math.round(progress * 2.0F * 255.0F);
-            green = 255;
-        } else {
-            red = 255;
-            green = Math.round((1.0F - (progress - 0.5F) * 2.0F) * 255.0F);
-        }
-        return 0xFF000000 | (red << 16) | (green << 8);
+    /**
+     * Five discrete difficulty colors shared by mob nameplates, Jade and the HUD.
+     * Each color occupies an equal portion of the configured level range.
+     */
+    public static int getLevelColor(int rawLevel) {
+        int maxLevel = Math.max(1, Configs.SYNC.maxLevel.get());
+        int level = Math.max(1, Math.min(rawLevel, maxLevel));
+        int tier = Math.min(4, ((level - 1) * 5) / maxLevel);
+        return switch (tier) {
+            case 0 -> 0xFF55FF55; // Green
+            case 1 -> 0xFFFFAA00; // Gold
+            case 2 -> 0xFFFF5500; // Orange
+            case 3 -> 0xFFFF2222; // Red
+            default -> 0xFFAA44FF; // Purple
+        };
     }
 
     public static int getLevelColorRGB(LivingEntity entity) {

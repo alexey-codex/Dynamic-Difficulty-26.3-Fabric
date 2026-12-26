@@ -64,6 +64,7 @@ public class TitleRenderManager {
             structureTitleRenderer.renderText(partialTicks, guiGraphics);
             levelInfoRenderer.renderText(partialTicks, guiGraphics,
                     dimensionTitleRenderer, biomeTitleRenderer, structureTitleRenderer);
+            levelInfoRenderer.renderPersistentLevel(guiGraphics);
         }
     }
 
@@ -210,14 +211,17 @@ public class TitleRenderManager {
     }
 
     private void updateLevelInfoIfChanged(int displayedLevel) {
-        if (!Configs.CLIENT.showLevelInfo.get()) {
-            levelInfoRenderer.clearTimer();
-            lastDisplayedLevel = displayedLevel;
+        if (!shouldUpdateLevelInfo(displayedLevel)) {
             return;
         }
-        if (shouldUpdateLevelInfo(displayedLevel)) {
+
+        lastDisplayedLevel = displayedLevel;
+        levelInfoRenderer.setPersistentLevel(displayedLevel);
+
+        if (Configs.CLIENT.showLevelInfo.get()) {
             levelInfoRenderer.displayLevelInfo(displayedLevel);
-            lastDisplayedLevel = displayedLevel;
+        } else {
+            levelInfoRenderer.clearTimer();
         }
     }
 
@@ -335,7 +339,7 @@ public class TitleRenderManager {
         dimensionTitleRenderer.displayedTitle = null;
         dimensionTitleRenderer.clearTimer();
 
-        levelInfoRenderer.clearTimer();
+        levelInfoRenderer.clearAll();
 
         lastDisplayedLevel = -1;
     }

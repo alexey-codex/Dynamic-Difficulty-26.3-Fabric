@@ -220,6 +220,10 @@ public class ConfigClient extends Config {
             "Show difficulty message on area entry. / Показывать уровень сложности при входе в область.")
     public ValidatedBoolean showLevelInfo = new ValidatedBoolean(false);
 
+    @Comment("Keep the current area level visible in the top-left corner.\\n" +
+            "Постоянно показывать текущий уровень области в левом верхнем углу.")
+    public ValidatedBoolean showPersistentLevel = new ValidatedBoolean(true);
+
     @Comment("Fade-in time, ticks.\n" +
             "Появление, тики.")
     public ValidatedInt levelInfoFadeInTime = new ValidatedInt(10, 100, 0);
