@@ -141,12 +141,8 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
         drawMedallionLayer(guiGraphics, x + 4, y + 4, 0xFF211B1B);
 
         // The inner ring is the exact same five-step color as mob nameplates.
-        drawMedallionLayer(guiGraphics, x + 5, y + 5, levelColor);
-        if (pulse > 0.0F) {
-            int glowAlpha = Math.min(150, (int) (pulse * 150.0F));
-            int glow = (glowAlpha << 24) | (levelColor & 0x00FFFFFF);
-            drawMedallionLayer(guiGraphics, x + 5, y + 5, glow);
-        }
+        int animatedRingColor = pulse > 0.0F ? brightenColor(levelColor, 0.45F * pulse) : levelColor;
+        drawMedallionLayer(guiGraphics, x + 5, y + 5, animatedRingColor);
 
         // Recessed charcoal stone center.
         drawMedallionLayer(guiGraphics, x + 7, y + 7, 0xFF171719);
@@ -165,6 +161,16 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
         int textX = centerX - textWidth / 2;
         int textY = centerY - textHeight / 2;
         guiGraphics.text(fontRenderer, persistentLevelInfo, textX, textY, 0xFFF5F0E8, true);
+    }
+
+    private int brightenColor(int argb, float amount) {
+        int red = (argb >> 16) & 0xFF;
+        int green = (argb >> 8) & 0xFF;
+        int blue = argb & 0xFF;
+        red += Math.round((255 - red) * amount);
+        green += Math.round((255 - green) * amount);
+        blue += Math.round((255 - blue) * amount);
+        return 0xFF000000 | (Math.min(255, red) << 16) | (Math.min(255, green) << 8) | Math.min(255, blue);
     }
 
     private int getLevelFrameColor(int level) {
