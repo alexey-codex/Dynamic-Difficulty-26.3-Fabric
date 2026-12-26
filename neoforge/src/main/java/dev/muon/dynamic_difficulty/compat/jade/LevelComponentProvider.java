@@ -36,7 +36,7 @@ public enum LevelComponentProvider implements IEntityComponentProvider {
                     LevelingAPI.hasLevel(living) && LevelingAPI.shouldShowLevel(living);
             if (!showLevel) return;
             
-            int entityLevel = LevelPlateHandler.getDisplayedLevel(living);
+            int entityLevel = LevelingAPI.getLevel(living);
             int color = LevelPlateHandler.getLevelColorRGB(living);
             
             tooltip.add(Component.translatable("jade.dynamic_difficulty.tooltip", entityLevel)
