@@ -46,10 +46,6 @@
       "required": false
     },
     {
-      "id": "nova_structures:remnant_bridge_remnant",
-      "required": false
-    },
-    {
       "id": "the_bumblezone:pirate_ship",
       "required": false
     },
@@ -303,10 +299,6 @@
     },
     {
       "id": "nova_structures:shrine_biome_tier_1",
-      "required": false
-    },
-    {
-      "id": "nova_structures:shrine_tower",
       "required": false
     },
     {
