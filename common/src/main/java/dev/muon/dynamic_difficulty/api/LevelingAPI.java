@@ -26,7 +26,7 @@ import java.util.Map;
  *   <li>Distance from world spawn point</li>
  *   <li>Depth below surface</li>
  *   <li>Nearby structure bonuses</li>
- * *   <li>Random variation</li>
+ *   <li>Random variation</li>
  * </ul>
  * 
  * <p><b>Side Usage:</b>
@@ -127,10 +127,10 @@ public class LevelingAPI {
 
     /**
      * Calculates what level an entity should be based on various factors.
-     * This includes distance, depth, structure/biome bonuses, nearby players, and random variation.
+     * This includes distance, depth, structure/biome bonuses, and random variation.
      * 
      * <p><b>Side:</b> Server only
-     * <p>Requires server-side world access for structure detection, biome checks, and player proximity.
+     * <p>Requires server-side world access for structure detection, biome checks, 
      * Also uses random number generation which should be deterministic on server.
      * 
      * @param entity The entity to calculate level for
@@ -171,7 +171,7 @@ public class LevelingAPI {
     }
 
     /**
-     * Gets the base level at an entity's current position before player-based scaling.
+     * Gets the base level at an entity's current position at a position.
      *
      * <p>This calculates what the base level would be for an entity spawning at
      * this entity's position, considering:
@@ -187,8 +187,7 @@ public class LevelingAPI {
      *
      * <p>This does NOT include:
      * <ul>
-     *   <li>Player-based scaling (nearby player level bonuses)</li>
-     *   <li>Random variation (per-entity)</li>
+     *     *   <li>Random variation (per-entity)</li>
      *   <li>Entity-specific settings overrides</li>
      * </ul>
      *
@@ -209,7 +208,7 @@ public class LevelingAPI {
     }
 
     /**
-     * Gets the base level at a specific position before player-based scaling.
+     * Gets the base level at a specific position at a position.
      *
      * <p>This calculates what the base level would be for an entity spawning at
      * this position, considering:
@@ -225,8 +224,7 @@ public class LevelingAPI {
      *
      * <p>This does NOT include:
      * <ul>
-     *   <li>Player-based scaling (nearby player level bonuses)</li>
-     *   <li>Random variation (per-entity)</li>
+         *   <li>Random variation (per-entity)</li>
      *   <li>Entity-specific settings overrides</li>
      * </ul>
      *
