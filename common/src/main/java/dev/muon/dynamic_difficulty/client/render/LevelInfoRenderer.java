@@ -3,7 +3,6 @@ package dev.muon.dynamic_difficulty.client.render;
 import dev.muon.dynamic_difficulty.DynamicDifficulty;
 import dev.muon.dynamic_difficulty.config.ConfigClient;
 import dev.muon.dynamic_difficulty.config.Configs;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -19,7 +18,7 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
     public LevelInfoRenderer() {
         super(
                 NO_RECENT_ENTRY_TRACKING,
-                () -> true, // Always enabled (handled in renderText)
+                Configs.CLIENT.showLevelInfo,
                 Configs.CLIENT.levelInfoFadeInTime,
                 Configs.CLIENT.levelInfoDisplayTime,
                 Configs.CLIENT.levelInfoFadeOutTime,
@@ -49,7 +48,7 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
                            StructureTitleRenderer<?> structureRenderer) {
         // Render level info independently - it doesn't require a title to be active
         // Level info displays whenever we have it, regardless of whether titles are showing
-        if (displayedLevelInfo == null || titleTimer <= 0) {
+        if (!Configs.CLIENT.showLevelInfo.get() || displayedLevelInfo == null || titleTimer <= 0) {
             return;
         }
 
@@ -92,16 +91,8 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
         guiGraphics.pose().popMatrix();
     }
 
-    public void displayLevelInfo(int displayedLevel, int playerBonus) {
-        int totalLevel = displayedLevel + playerBonus;
-        MutableComponent levelInfo = Component.literal("Lv. " + totalLevel);
-
-        if (Minecraft.getInstance().options.advancedItemTooltips && playerBonus > 0) {
-            levelInfo.append(Component.translatable("dynamic_difficulty.level_info.breakdown", displayedLevel, playerBonus)
-                    .withStyle(ChatFormatting.GRAY));
-        }
-
-        displayedLevelInfo = levelInfo;
+    public void displayLevelInfo(int displayedLevel) {
+        displayedLevelInfo = Component.literal("Lv. " + displayedLevel);
         titleTimer = fadeInTime.get() + displayTime.get() + fadeOutTime.get();
     }
 

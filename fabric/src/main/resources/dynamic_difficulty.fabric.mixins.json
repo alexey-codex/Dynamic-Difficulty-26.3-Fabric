@@ -7,8 +7,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "LivingEntityMixinFabric",
-    "LootTableMixin",
-    "compat.puffish_skills.SkillsModMixin"
+    "LootTableMixin"
   ],
   "client": [
     "client.EntityRendererMixin",

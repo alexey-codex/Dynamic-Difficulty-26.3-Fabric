@@ -1,6 +1,5 @@
 package dev.muon.dynamic_difficulty.client;
 
-import dev.muon.dynamic_difficulty.DynamicDifficulty;
 import dev.muon.dynamic_difficulty.api.LevelingAPI;
 import dev.muon.dynamic_difficulty.config.ConfigClient;
 import dev.muon.dynamic_difficulty.config.Configs;
@@ -10,7 +9,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
@@ -20,33 +18,18 @@ import net.minecraft.world.phys.HitResult;
  */
 public class LevelPlateHandler {
 
-    /**
-     * Cached at class init: presence of Chronicles: Leveling. When loaded, it
-     * owns the player nameplate end-to-end (its own renderer reads the same
-     * level via our PlayerLevelProvider), so we suppress player injection on
-     * this side regardless of the user's {@code injectLevelIntoPlayers}
-     * setting. Mob injection is unaffected.
-     *
-     * <p>Cached because {@link #shouldInjectLevel(LivingEntity)} is on the
-     * per-frame nameplate path and the answer doesn't change post-launch.
-     */
-    private static final boolean CHRONICLES_LEVELING_LOADED =
-            DynamicDifficulty.isModLoaded("chronicles_leveling");
-
-    /** Controlled by injectLevelIntoMobs and injectLevelIntoPlayers config options. */
+    /** Mob-only nameplate injection. Player nameplates are never modified. */
     public static boolean shouldInjectLevel(LivingEntity entity) {
-        if (entity instanceof Player) {
-            if (CHRONICLES_LEVELING_LOADED) return false;
-            return Configs.CLIENT.injectLevelIntoPlayers.get();
-        }
-        return Configs.CLIENT.injectLevelIntoMobs.get();
+        return !(entity instanceof net.minecraft.world.entity.player.Player)
+                && Configs.CLIENT.injectLevelIntoMobs.get()
+                && LevelingAPI.hasLevel(entity)
+                && LevelingAPI.shouldShowLevel(entity);
     }
 
     /** When false, vanilla decides when the nameplate is shown (sneaking, spectator, etc.). */
     public static boolean shouldOverrideNameplateVisibility(LivingEntity entity) {
-        return entity instanceof Player
-                ? Configs.CLIENT.overridePlayerNameplateVisibility.get()
-                : Configs.CLIENT.overrideMobNameplateVisibility.get();
+        return !(entity instanceof net.minecraft.world.entity.player.Player)
+                && Configs.CLIENT.overrideMobNameplateVisibility.get();
     }
 
     /**
@@ -69,7 +52,7 @@ public class LevelPlateHandler {
 
         MutableComponent levelComponent = Component.literal(" ")
                 .append(Component.translatable("dynamic_difficulty.level", entityLevel))
-                .withStyle(style -> style.withColor(getLevelColor(Minecraft.getInstance().player, entity)));
+                .withStyle(style -> style.withColor(getLevelColor(entity)));
 
         fullDisplayName.append(levelComponent);
         return fullDisplayName;
@@ -79,23 +62,35 @@ public class LevelPlateHandler {
      * Returns ARGB format (0xAARRGGBB) for name tag rendering.
      * Public so other display systems (like Jade) can use the same color logic.
      */
-    public static int getLevelColor(Player player, LivingEntity entity) {
-        int playerLevel = player != null ? LevelingAPI.getLevel(player) : 0;
-        int entityLevel = LevelingAPI.getLevel(entity);
-        if (playerLevel > 0) {
-            int levelDifference = entityLevel - playerLevel;
-            if (levelDifference > 10) return 0xFFFF0000; // red (ARGB)
-            if (levelDifference > -5) return 0xFFFFFF00; // yellow (ARGB)
-            return 0xFF00FF00; // green (ARGB)
-        } else {
-            if (entityLevel < 8) return 0xFF00FF00; // green (ARGB)
-            if (entityLevel <= 19) return 0xFFFFFF00; // yellow (ARGB)
-            return 0xFFFF0000; // red (ARGB)
-        }
+    /**
+     * Smooth level-only gradient. The effective level is clamped to [1, maxLevel],
+     * so levels above the configured cap use exactly the max-level color.
+     */
+    public static int getGradientLevel(LivingEntity entity) {
+        int maxLevel = Math.max(1, Configs.SYNC.maxLevel.get());
+        return Math.max(1, Math.min(LevelingAPI.getLevel(entity), maxLevel));
     }
 
-    public static int getLevelColorRGB(Player player, LivingEntity entity) {
-        return getLevelColor(player, entity) & 0x00FFFFFF; // Strip alpha channel
+    public static int getLevelColor(LivingEntity entity) {
+        int maxLevel = Math.max(1, Configs.SYNC.maxLevel.get());
+        int level = getGradientLevel(entity);
+        float progress = maxLevel <= 1 ? 1.0F : (level - 1.0F) / (maxLevel - 1.0F);
+
+        // Green -> yellow -> red, smoothly interpolated across the full level range.
+        int red;
+        int green;
+        if (progress <= 0.5F) {
+            red = Math.round(progress * 2.0F * 255.0F);
+            green = 255;
+        } else {
+            red = 255;
+            green = Math.round((1.0F - (progress - 0.5F) * 2.0F) * 255.0F);
+        }
+        return 0xFF000000 | (red << 16) | (green << 8);
+    }
+
+    public static int getLevelColorRGB(LivingEntity entity) {
+        return getLevelColor(entity) & 0x00FFFFFF;
     }
 
     public static int getTierColor(String tier) {

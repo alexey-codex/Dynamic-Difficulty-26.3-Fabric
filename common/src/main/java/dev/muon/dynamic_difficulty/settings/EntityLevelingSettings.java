@@ -20,7 +20,6 @@ public record EntityLevelingSettings(
     float levelsPerLocalDifficulty,
     int randomLevelBonus,
     @Nullable Map<Attribute, AttributeModifier> attributeModifiers,
-    @Nullable Double playerLevelMultiplier,
     @Nullable DimensionLevelingSettings.ApplyLevelBonuses applyLevelBonuses)
     implements LevelingSettings {
 
@@ -37,7 +36,6 @@ public record EntityLevelingSettings(
       Optional<Float> levelsPerLocalDifficulty,
       Optional<Integer> randomLevelBonus,
       Optional<Map<Attribute, AttributeModifier>> attributeModifiers,
-      Optional<Double> playerLevelMultiplier,
       Optional<DimensionLevelingSettings.ApplyLevelBonuses> applyLevelBonuses
   ) {
     public EntityLevelingSettings resolve(LevelingSettings fallback) {
@@ -51,7 +49,6 @@ public record EntityLevelingSettings(
           levelsPerLocalDifficulty.orElse(fallback.levelsPerLocalDifficulty()),
           randomLevelBonus.orElse(fallback.randomLevelBonus()),
           attributeModifiers.orElse(fallback.attributeModifiers()),
-          playerLevelMultiplier.orElse(fallback.playerLevelMultiplier()),
           applyLevelBonuses.orElse(fallback.applyLevelBonuses())
       );
     }
@@ -70,7 +67,6 @@ public record EntityLevelingSettings(
       Codec.FLOAT.optionalFieldOf("levels_per_local_difficulty").forGetter(RawSettings::levelsPerLocalDifficulty),
       Codec.INT.optionalFieldOf("random_level_bonus").forGetter(RawSettings::randomLevelBonus),
       ATTRIBUTE_MODIFIERS_CODEC.optionalFieldOf("attribute_modifiers").forGetter(RawSettings::attributeModifiers),
-      Codec.DOUBLE.optionalFieldOf("player_level_multiplier").forGetter(RawSettings::playerLevelMultiplier),
       DimensionLevelingSettings.ApplyLevelBonuses.CODEC.optionalFieldOf("apply_level_bonuses").forGetter(RawSettings::applyLevelBonuses)
   ).apply(instance, RawSettings::new));
 }

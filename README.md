@@ -98,7 +98,7 @@ For each mob spawn:
     ```
 
 2. **+ non-bypassing bonuses** (`bypasses_cap: false`), then **capped at `max_level`** if `max_level > 0`
-3. **+ bypassing bonuses** (`bypasses_cap: true`) and player-based bonuses on top of the cap (player bypass behavior is configurable via `playerLevelBypassesCap`)
+3. **+ bypassing bonuses** (`bypasses_cap: true`). The final mob level may exceed `max_level` through bypassing bonuses; the level-color gradient clamps to the configured maximum.
 
 All scaling factors come from the **resolution chain**:
 
@@ -144,8 +144,7 @@ All fields are optional; omitted fields fall back to the config defaults. Use `a
   "attribute_modifiers": [
     { "attribute": "minecraft:attack_damage", "amount": 0.3, "operation": "add_value" }
   ],
-  "player_level_multiplier": 0.5,
-  "apply_level_bonuses": { "biome": true, "structure": false, "player": false }
+  "apply_level_bonuses": { "biome": true, "structure": false }
 }
 ```
 
@@ -154,7 +153,7 @@ All fields are optional; omitted fields fall back to the config defaults. Use `a
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `starting_level` | Integer | config | Base level |
-| `max_level` | Integer | config | Cap (`0` = unlimited) |
+| `max_level` | Integer | config (default `50`) | Maximum level used for the mob scaling cap and color gradient |
 | `levels_per_distance` | Float | config | Per block from spawn |
 | `levels_per_deepness` | Float | config | Per block below `sea_level` |
 | `levels_per_height` | Float | config | Per block above `sea_level` |
@@ -164,18 +163,16 @@ All fields are optional; omitted fields fall back to the config defaults. Use `a
 | `spawn_pos_override` | Object | `null` | `{x, z}` for distance origin (dimension-only) |
 | `sea_level` | Integer | 64 | Y reference for depth/height (dimension-only) |
 | `attribute_modifiers` | Array | config | Per-level attribute bonuses |
-| `player_level_multiplier` | Double | config | Player-bonus multiplier override |
 | `apply_level_bonuses` | Object | `null` | Bonus-source gate (see below) |
 
 ### `apply_level_bonuses`
 
-Disables specific bonus sources at this tier. When present, **all three fields are required**.
+Disables specific bonus sources at this tier. When present, **both fields are required**.
 
 | Field | Description |
 |---|---|
 | `biome` | If `false`, biome `level_bonus` is skipped |
 | `structure` | If `false`, structure `level_bonus` is skipped |
-| `player` | If `false`, player-based bonuses are skipped |
 
 The same shape applies at entity scope; entity overrides dimension. Biomes and structures cannot set this field.
 
@@ -197,11 +194,10 @@ Same field set as [Dimensions](#dimensions), minus `spawn_pos_override` and `sea
 ```json
 {
   "levels_per_distance": 0.0,
-  "player_level_multiplier": 2.0,
   "attribute_modifiers": [
     { "attribute": "minecraft:attack_damage", "amount": 0.5, "operation": "add_value" }
   ],
-  "apply_level_bonuses": { "biome": true, "structure": false, "player": true }
+  "apply_level_bonuses": { "biome": true, "structure": false }
 }
 ```
 
@@ -239,7 +235,7 @@ data/<namespace>/leveling_settings/structure_tags/<tag_id>.json
 
 Structures sit between biomes and entities in the resolution chain. A structure entry can:
 - Contribute an additive `level_bonus` (default `bypasses_cap: true`)
-- **Override** any standard scaling field (`starting_level`, `levels_per_*`, `attribute_modifiers`, `player_level_multiplier`, …)
+- **Override** any standard scaling field (`starting_level`, `levels_per_*`, `attribute_modifiers`, …)
 
 **Pure bonus:**
 ```json
@@ -347,25 +343,11 @@ The namespace comes from the directory under `data/`, not the filename. So `data
 
 ---
 
-## Player-based Scaling
+## Mob-only Level Scaling
 
-When enabled, mobs gain bonus levels based on registered `PlayerLevelProvider` levels of nearby players (within a configurable radius, aggregated per a configurable strategy).
+Mob levels are calculated independently of player progression. No player level, skill-tree total, playtime, or nearby-player statistic contributes to mob levels.
 
-The contribution is scaled by `playerLevelMultiplier`, overridable per dimension/biome/structure/entity via `player_level_multiplier` in the resolution chain. Bypass behavior follows the `playerLevelBypassesCap` config (default: `true`, the bonus is added on top of `max_level`).
-
-Config keys (`dynamic_difficulty-sync.toml`):
-
-| Key | Default | Description |
-|---|---|---|
-| `applyPlayerBasedLeveling` | `true` | Master toggle |
-| `playerLevelRadius` | `128.0` | Search radius (blocks) |
-| `playerLevelMultiplier` | `1.0` | Default scaling multiplier |
-| `playerLevelBypassesCap` | `true` | If `false`, the bonus respects `max_level` |
-| `playerLevelDisplayStrategy` | `HIGHEST_PRIORITY` | How to aggregate multiple players |
-
-**Built-in providers:** Pufferfish's Skills. Additional providers can be added via the API; suggestions for new built-ins are welcome. Open a GitHub issue.
-
----
+The default global maximum level is **50**. Datapack dimension or entity settings may override their own `max_level`. The nameplate/Jade gradient always runs smoothly from level 1 (green) to the configured global maximum (red); values above that maximum use the maximum-level color.
 
 ## Loot Settings
 

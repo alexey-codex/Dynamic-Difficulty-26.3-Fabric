@@ -17,8 +17,14 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(EntityRenderer.class)
 public class EntityRendererMixin {
 
+    /*
+     * Minecraft 26.3 moved the shouldShowName call out of extractRenderState
+     * and into EntityRenderer#extractNameTags(Entity, EntityRenderState, float, double, double).
+     * Target that exact overload so the injection remains stable if the simpler
+     * extractNameTags overload changes independently.
+     */
     @ModifyExpressionValue(
-            method = "extractRenderState",
+            method = "extractNameTags(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;FDD)V",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;shouldShowName(Lnet/minecraft/world/entity/Entity;D)Z")
     )
@@ -30,7 +36,9 @@ public class EntityRendererMixin {
             double x,
             double y
     ) {
-        if (!(entity instanceof LivingEntity living) || !LevelingAPI.shouldShowLevel(living)) {
+        if (!(entity instanceof LivingEntity living)
+                || !LevelingAPI.hasLevel(living)
+                || !LevelingAPI.shouldShowLevel(living)) {
             return original;
         }
         if (!LevelPlateHandler.shouldOverrideNameplateVisibility(living)) {
@@ -46,13 +54,16 @@ public class EntityRendererMixin {
     )
     @Nullable
     private Component modifyDisplayName(@Nullable Component displayName, Entity entity) {
-        if (displayName == null || !(entity instanceof LivingEntity livingEntity)) {
+        if (!(entity instanceof LivingEntity livingEntity)) {
             return displayName;
         }
-        if (LevelPlateHandler.shouldInjectLevel(livingEntity)) {
-            return LevelPlateHandler.modifyNameTag(displayName, livingEntity);
+        if (!LevelPlateHandler.shouldInjectLevel(livingEntity)) {
+            return displayName;
         }
-        return displayName;
+
+        // Some renderers may provide a null name tag; fall back to the entity's normal display name.
+        Component baseName = displayName != null ? displayName : entity.getDisplayName();
+        return LevelPlateHandler.modifyNameTag(baseName, livingEntity);
     }
 
 }

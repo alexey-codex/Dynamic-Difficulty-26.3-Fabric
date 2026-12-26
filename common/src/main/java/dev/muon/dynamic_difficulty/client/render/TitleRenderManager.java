@@ -33,7 +33,6 @@ public class TitleRenderManager {
     private DimensionType currentDimension = null;
 
     private int lastDisplayedLevel = -1;
-    private int lastPlayerBonus = -1;
 
     public TitleRenderManager() {
         this.structureTitleRenderer = new StructureTitleRenderer<>(1); // Only track 1 recent structure
@@ -93,8 +92,8 @@ public class TitleRenderManager {
         }
     }
 
-    public void displayStructureTitle(Identifier structureId, int structureBonus, int baseLevel, int playerBonus, int displayedLevel) {
-        updateLevelInfoIfChanged(displayedLevel, playerBonus);
+    public void displayStructureTitle(Identifier structureId, int structureBonus, int baseLevel, int displayedLevel) {
+        updateLevelInfoIfChanged(displayedLevel);
 
         if (Configs.CLIENT.showStructureTitles.get()) {
             boolean shouldDisplay = !Configs.CLIENT.structureTitleOnlyAnnounceIfModified.get() || structureBonus > 0;
@@ -106,8 +105,8 @@ public class TitleRenderManager {
         }
     }
 
-    public void displayBiomeTitle(Identifier biomeId, int biomeBonus, int baseLevel, int playerBonus, int displayedLevel) {
-        updateLevelInfoIfChanged(displayedLevel, playerBonus);
+    public void displayBiomeTitle(Identifier biomeId, int biomeBonus, int baseLevel, int displayedLevel) {
+        updateLevelInfoIfChanged(displayedLevel);
 
         if (Configs.CLIENT.showBiomeTitles.get()) {
             boolean shouldDisplay = !Configs.CLIENT.biomeTitleOnlyAnnounceIfModified.get() || biomeBonus > 0;
@@ -132,8 +131,8 @@ public class TitleRenderManager {
     }
 
     /** Dimensions affect base level through settings, not bonuses. */
-    public void displayDimensionTitle(Identifier dimensionId, int baseLevel, int playerBonus, int displayedLevel) {
-        updateLevelInfoIfChanged(displayedLevel, playerBonus);
+    public void displayDimensionTitle(Identifier dimensionId, int baseLevel, int displayedLevel) {
+        updateLevelInfoIfChanged(displayedLevel);
 
         if (Configs.CLIENT.showDimensionTitles.get()) {
             boolean shouldDisplay = true;
@@ -210,19 +209,23 @@ public class TitleRenderManager {
         }
     }
 
-    private void updateLevelInfoIfChanged(int displayedLevel, int playerBonus) {
-        if (shouldUpdateLevelInfo(displayedLevel, playerBonus)) {
-            levelInfoRenderer.displayLevelInfo(displayedLevel, playerBonus);
+    private void updateLevelInfoIfChanged(int displayedLevel) {
+        if (!Configs.CLIENT.showLevelInfo.get()) {
+            levelInfoRenderer.clearTimer();
             lastDisplayedLevel = displayedLevel;
-            lastPlayerBonus = playerBonus;
+            return;
+        }
+        if (shouldUpdateLevelInfo(displayedLevel)) {
+            levelInfoRenderer.displayLevelInfo(displayedLevel);
+            lastDisplayedLevel = displayedLevel;
         }
     }
 
-    private boolean shouldUpdateLevelInfo(int displayedLevel, int playerBonus) {
+    private boolean shouldUpdateLevelInfo(int displayedLevel) {
         if (lastDisplayedLevel == -1) {
             return true;
         }
-        return lastDisplayedLevel != displayedLevel || lastPlayerBonus != playerBonus;
+        return lastDisplayedLevel != displayedLevel;
     }
 
     private Component getStructureName(Identifier structureId) {
@@ -335,7 +338,6 @@ public class TitleRenderManager {
         levelInfoRenderer.clearTimer();
 
         lastDisplayedLevel = -1;
-        lastPlayerBonus = -1;
     }
 }
 

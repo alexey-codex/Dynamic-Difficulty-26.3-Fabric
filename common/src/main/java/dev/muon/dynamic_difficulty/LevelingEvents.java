@@ -6,7 +6,6 @@ import dev.muon.dynamic_difficulty.config.Configs;
 import dev.muon.dynamic_difficulty.network.NetworkDispatcher;
 import dev.muon.dynamic_difficulty.util.LevelingUtils;
 import dev.muon.dynamic_difficulty.util.LootUtils;
-import dev.muon.dynamic_difficulty.player.PlayerLevelUpdateHandler;
 import dev.muon.dynamic_difficulty.player.PlayerLocationTracker;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -69,17 +68,9 @@ public class LevelingEvents {
     }
 
     public static void onStartTracking(LivingEntity trackedEntity, ServerPlayer trackingPlayer) {
-        if (trackedEntity instanceof ServerPlayer) {
-            NetworkDispatcher.syncLevelToPlayer(trackedEntity, trackingPlayer);
-            return;
-        }
         if (LevelingAPI.hasLevel(trackedEntity)) {
             NetworkDispatcher.syncLevelToPlayer(trackedEntity, trackingPlayer);
         }
-    }
-
-    public static void onPlayerLoggedIn(ServerPlayer player) {
-        PlayerLevelUpdateHandler.calculateAndSyncPlayerLevel(player);
     }
 
     public static void onPlayerLoggedOut(ServerPlayer player) {
@@ -88,37 +79,13 @@ public class LevelingEvents {
                 player.getName().getString());
     }
 
-    public static void onPlayerRespawn(ServerPlayer player) {
-        PlayerLevelUpdateHandler.calculateAndSyncPlayerLevel(player);
-    }
-
-    public static void onPlayerChangeDimension(ServerPlayer player) {
-        PlayerLevelUpdateHandler.calculateAndSyncPlayerLevel(player);
-    }
-
-    public static void onPlayerClone(ServerPlayer player) {
-        PlayerLevelUpdateHandler.calculateAndSyncPlayerLevel(player);
-    }
-
-    public static void onPlayerDeath(ServerPlayer player) {
-        PlayerLevelUpdateHandler.calculateAndSyncPlayerLevel(player);
-    }
-
     public static void onPlayerTick(ServerPlayer player) {
         updatePlayerLocationPeriodically(player);
-        updatePlayerLevelFallback(player);
     }
 
     private static void updatePlayerLocationPeriodically(ServerPlayer player) {
         if (player.tickCount % 20 == 0) {
             PlayerLocationTracker.updatePlayerLocation(player);
-        }
-    }
-
-    private static void updatePlayerLevelFallback(ServerPlayer player) {
-        int updateInterval = Configs.SYNC.playerLevelUpdateInterval.get();
-        if (updateInterval > 0 && player.tickCount % updateInterval == 0) {
-            PlayerLevelUpdateHandler.updatePlayerLevel(player);
         }
     }
 

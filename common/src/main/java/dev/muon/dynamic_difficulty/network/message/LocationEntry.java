@@ -34,21 +34,19 @@ public class LocationEntry implements CustomPacketPayload {
     /** Bonus contribution that bypasses the max-level cap. */
     private final int bypassingBonus;
     private final int baseLevel;
-    private final int playerBonus;
-    /** Final calculated level without player bonus (accounts for max level cap and bypassing bonuses). */
+    /** Final calculated mob level (accounts for max level cap and bypassing bonuses). */
     private final int displayedLevel;
     /** Effective max-level cap at this position (after biome/structure overrides). 0 = unlimited. */
     private final int maxLevel;
 
     public LocationEntry(EntryType entryType, @Nullable Identifier locationId,
                          int nonBypassingBonus, int bypassingBonus,
-                         int baseLevel, int playerBonus, int displayedLevel, int maxLevel) {
+                         int baseLevel, int displayedLevel, int maxLevel) {
         this.entryType = entryType;
         this.locationId = locationId;
         this.nonBypassingBonus = nonBypassingBonus;
         this.bypassingBonus = bypassingBonus;
         this.baseLevel = baseLevel;
-        this.playerBonus = playerBonus;
         this.displayedLevel = displayedLevel;
         this.maxLevel = maxLevel;
     }
@@ -62,7 +60,6 @@ public class LocationEntry implements CustomPacketPayload {
         buf.writeInt(nonBypassingBonus);
         buf.writeInt(bypassingBonus);
         buf.writeInt(baseLevel);
-        buf.writeInt(playerBonus);
         buf.writeInt(displayedLevel);
         buf.writeInt(maxLevel);
     }
@@ -77,7 +74,6 @@ public class LocationEntry implements CustomPacketPayload {
         this.nonBypassingBonus = buf.readInt();
         this.bypassingBonus = buf.readInt();
         this.baseLevel = buf.readInt();
-        this.playerBonus = buf.readInt();
         this.displayedLevel = buf.readInt();
         this.maxLevel = buf.readInt();
     }
@@ -103,13 +99,13 @@ public class LocationEntry implements CustomPacketPayload {
 
         switch (msg.entryType) {
             case STRUCTURE:
-                manager.displayStructureTitle(msg.locationId, totalBonus, msg.baseLevel, msg.playerBonus, msg.displayedLevel);
+                manager.displayStructureTitle(msg.locationId, totalBonus, msg.baseLevel, msg.displayedLevel);
                 break;
             case BIOME:
-                manager.displayBiomeTitle(msg.locationId, totalBonus, msg.baseLevel, msg.playerBonus, msg.displayedLevel);
+                manager.displayBiomeTitle(msg.locationId, totalBonus, msg.baseLevel, msg.displayedLevel);
                 break;
             case DIMENSION:
-                manager.displayDimensionTitle(msg.locationId, msg.baseLevel, msg.playerBonus, msg.displayedLevel);
+                manager.displayDimensionTitle(msg.locationId, msg.baseLevel, msg.displayedLevel);
                 break;
         }
     }

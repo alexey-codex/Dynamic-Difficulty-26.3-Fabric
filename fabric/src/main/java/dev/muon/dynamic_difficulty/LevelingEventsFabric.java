@@ -2,9 +2,6 @@ package dev.muon.dynamic_difficulty;
 
 import dev.muon.dynamic_difficulty.command.ModCommands;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
@@ -40,35 +37,8 @@ public class LevelingEventsFabric {
             }
         });
 
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            LevelingEvents.onPlayerLoggedIn(handler.player);
-        });
-
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             LevelingEvents.onPlayerLoggedOut(handler.player);
-        });
-
-        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
-            LevelingEvents.onPlayerRespawn(newPlayer);
-        });
-
-        ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) -> {
-            if (!alive) {
-                LevelingEvents.onPlayerClone(newPlayer);
-            }
-        });
-
-        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
-            if (entity instanceof ServerPlayer player) {
-                LevelingEvents.onPlayerDeath(player);
-            }
-        });
-
-        // Player dimension change. Renamed from ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD
-        // (MC "World" → "Level" rename). Re-computes player level so clients see the new value immediately
-        // after the transition rather than waiting for the periodic tick fallback.
-        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> {
-            LevelingEvents.onPlayerChangeDimension(player);
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {

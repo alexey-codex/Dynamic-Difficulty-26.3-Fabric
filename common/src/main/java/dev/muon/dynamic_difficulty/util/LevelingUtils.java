@@ -166,36 +166,23 @@ public class LevelingUtils {
      * Calculates the final displayed level considering max level cap and bypassing bonuses.
      * This matches the logic in LevelingSystem.calculateLevelForEntity() for display purposes.
      *
-     * <p>The {@code playerBonus} is routed to the bypassing or non-bypassing bucket based on
-     * {@code Configs.SYNC.playerLevelBypassesCap}, mirroring the spawn-time logic.
+     * Structure and biome bonuses are split into cap-respecting and cap-bypassing buckets.
      *
      * @param baseLevel The base level (starting level + distance + day bonuses)
      * @param structureBonus The structure bonus info
      * @param biomeBonus The biome bonus info
-     * @param playerBonus The player bonus
-     * @param settings The chain-resolved leveling settings at the position (provides {@code maxLevel})
+         * @param settings The chain-resolved leveling settings at the position (provides {@code maxLevel})
      * @return The final level after applying max level cap and bypassing bonuses
      */
     public static int calculateFinalDisplayLevel(
             int baseLevel,
             StructureBonus structureBonus,
             BiomeBonus biomeBonus,
-            int playerBonus,
             LevelingSettings settings) {
-
-        boolean playerBypasses = Configs.SYNC.playerLevelBypassesCap.get();
-        int nonBypassingBonuses = structureBonus.nonBypassingBonus() + biomeBonus.nonBypassingBonus()
-                + (playerBypasses ? 0 : playerBonus);
-        int bypassingBonuses = structureBonus.bypassingBonus() + biomeBonus.bypassingBonus()
-                + (playerBypasses ? playerBonus : 0);
-
-        int levelWithNonBypassing = baseLevel + nonBypassingBonuses;
+        int beforeCap = baseLevel + structureBonus.nonBypassingBonus() + biomeBonus.nonBypassingBonus();
         int maxLevel = settings.maxLevel();
-        if (maxLevel > 1) {
-            levelWithNonBypassing = Math.min(levelWithNonBypassing, maxLevel);
-        }
-
-        return Math.max(1, levelWithNonBypassing + bypassingBonuses);
+        int capped = maxLevel > 0 ? Math.min(beforeCap, maxLevel) : beforeCap;
+        return Math.max(1, capped + structureBonus.bypassingBonus() + biomeBonus.bypassingBonus());
     }
 
     /**
@@ -214,7 +201,6 @@ public class LevelingUtils {
      *
      * <p>This is the base level before:
      * <ul>
-     *   <li>Player-based scaling (nearby player level bonuses)</li>
      *   <li>Structure / biome additive bonuses</li>
      *   <li>Random variation</li>
      * </ul>
@@ -240,7 +226,7 @@ public class LevelingUtils {
     }
 
     /**
-     * Calculates the final displayed level (without player bonus) for client display.
+     * Calculates the final displayed mob level for client display.
      * Resolves the leveling chain internally; callers that already have resolved settings
      * should use the {@link #calculateDisplayedLevel(LevelingSettings, int, StructureBonus, BiomeBonus)}
      * overload.
@@ -257,6 +243,6 @@ public class LevelingUtils {
      */
     public static int calculateDisplayedLevel(LevelingSettings settings, int baseLevel,
                                                StructureBonus structureBonus, BiomeBonus biomeBonus) {
-        return calculateFinalDisplayLevel(baseLevel, structureBonus, biomeBonus, 0, settings);
+        return calculateFinalDisplayLevel(baseLevel, structureBonus, biomeBonus, settings);
     }
 }

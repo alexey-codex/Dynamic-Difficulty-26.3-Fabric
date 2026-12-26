@@ -2,14 +2,12 @@ package dev.muon.dynamic_difficulty.api;
 
 import dev.muon.dynamic_difficulty.DynamicDifficulty;
 import dev.muon.dynamic_difficulty.LevelingSystem;
-import dev.muon.dynamic_difficulty.player.PlayerLevelCalculator;
 import dev.muon.dynamic_difficulty.settings.LocationLevelingSettings;
 import dev.muon.dynamic_difficulty.util.LevelingUtils;
 import dev.muon.dynamic_difficulty.util.LocationBonusUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -28,7 +26,6 @@ import java.util.Map;
  *   <li>Distance from world spawn point</li>
  *   <li>Depth below surface</li>
  *   <li>Nearby structure bonuses</li>
- *   <li>Nearby player levels</li>
  *   <li>Random variation</li>
  * </ul>
  * 
@@ -57,19 +54,9 @@ public class LevelingAPI {
     }
 
     /**
-     * Gets the current level of any living entity, including players.
+     * Gets the current level of a leveled entity.
      * 
      * <p><b>Side:</b> Both (client &amp; server)
-     * 
-     * <p><b>IMPORTANT DISTINCTION:</b>
-     * <ul>
-     *   <li>For mobs/entities: Level grants attribute bonuses (health, damage, etc.)</li>
-     *   <li>For players: Level is used for display (shown above head, color-coding mob difficulty)
-     *       and for calculating mob level bonuses based on nearby player proximity.</li>
-     * </ul>
-     * 
-     * Players do NOT receive attribute bonuses from levels. Instead, they use the
-     * PlayerLevelProvider system to contribute to nearby mob difficulty scaling.
      * 
      * @param entity The entity to get the level for
      * @return The entity's level, or 1 if it has no level
@@ -140,10 +127,10 @@ public class LevelingAPI {
 
     /**
      * Calculates what level an entity should be based on various factors.
-     * This includes distance, depth, structure/biome bonuses, nearby players, and random variation.
+     * This includes distance, depth, structure/biome bonuses, and random variation.
      * 
      * <p><b>Side:</b> Server only
-     * <p>Requires server-side world access for structure detection, biome checks, and player proximity.
+     * <p>Requires server-side world access for structure detection, biome checks, 
      * Also uses random number generation which should be deterministic on server.
      * 
      * @param entity The entity to calculate level for
@@ -184,22 +171,7 @@ public class LevelingAPI {
     }
 
     /**
-     * Gets the level contribution from nearby players
-     * 
-     * <p><b>Side:</b> Server only
-     * <p>Requires ServerLevel parameter to search for nearby players and access player level data.
-     * 
-     * @param level The server level to check in
-     * @param entity The entity to calculate nearby player levels for
-     * @return The total level contribution from nearby players
-     * @since 1.0.0
-     */
-    public static int getLevelsFromNearbyPlayers(@NotNull ServerLevel level, @NotNull LivingEntity entity) {
-        return LevelingSystem.getLevelsFromNearbyPlayers(level, entity);
-    }
-
-    /**
-     * Gets the base level at an entity's current position before player-based scaling.
+     * Gets the base level at an entity's current position at a position.
      *
      * <p>This calculates what the base level would be for an entity spawning at
      * this entity's position, considering:
@@ -215,7 +187,6 @@ public class LevelingAPI {
      *
      * <p>This does NOT include:
      * <ul>
-     *   <li>Player-based scaling (nearby player level bonuses)</li>
      *   <li>Random variation (per-entity)</li>
      *   <li>Entity-specific settings overrides</li>
      * </ul>
@@ -237,7 +208,7 @@ public class LevelingAPI {
     }
 
     /**
-     * Gets the base level at a specific position before player-based scaling.
+     * Gets the base level at a specific position at a position.
      *
      * <p>This calculates what the base level would be for an entity spawning at
      * this position, considering:
@@ -253,8 +224,7 @@ public class LevelingAPI {
      *
      * <p>This does NOT include:
      * <ul>
-     *   <li>Player-based scaling (nearby player level bonuses)</li>
-     *   <li>Random variation (per-entity)</li>
+         *   <li>Random variation (per-entity)</li>
      *   <li>Entity-specific settings overrides</li>
      * </ul>
      *
@@ -337,48 +307,6 @@ public class LevelingAPI {
     @NotNull
     public static BiomeBonus getBiomeBonus(@NotNull ServerLevel level, @NotNull BlockPos pos) {
         return LocationBonusUtils.getBiomeAt(level, pos);
-    }
-
-    /**
-     * Registers a new provider for calculating player levels.
-     * Should be called during mod initialization (e.g., in FMLCommonSetupEvent).
-     * 
-     * <p><b>Side:</b> Both (typically called during common setup)
-     * <p>Registration is shared between client and server, but providers are typically
-     * registered during mod initialization before side distinction matters.
-     * 
-     * @param provider The provider to register
-     * @since 1.0.0
-     */
-    public static void registerPlayerLevelProvider(@NotNull PlayerLevelProvider provider) {
-        DynamicDifficulty.LOGGER.info("Registered player level provider: {}",
-            provider.getClass().getSimpleName());
-        PlayerLevelProvider.registerProvider(provider);
-    }
-
-    /**
-     * Gets the display level for a player based on all registered providers
-     * and the configured display strategy. This aggregated level is used for:
-     * - Displaying the player's level above their head (name tags)
-     * - Color-coding mob difficulty indicators (red/yellow/green) relative to the player
-     * 
-     * <p><b>Side:</b> Server only
-     * <p>Requires ServerPlayer parameter to access player data and calculate from providers.
-     * The calculated level is synced to clients automatically.
-     * 
-     * <p><b>Note:</b> The display level returned by this method may not equal the player bonus
-     * applied to mob scaling. For mob scaling, providers use calculateBonusLevels(),
-     * which defaults to averaging player levels but can be overridden by providers
-     * to implement custom aggregation logic (e.g., distance-based weighting, maximum level, etc.).
-     * Providers using the default averaging behavior will have identical display and scaling values.
-     * The display strategy only affects what level is shown to players, not how mobs are scaled.
-     *
-     * @param player The player to get the level for
-     * @return The calculated display level
-     * @since 1.0.0
-     */
-    public static int getPlayerDisplayLevel(@NotNull ServerPlayer player) {
-        return PlayerLevelCalculator.calculatePlayerDisplayLevel(player);
     }
 
     /**

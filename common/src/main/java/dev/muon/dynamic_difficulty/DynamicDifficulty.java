@@ -1,10 +1,7 @@
 package dev.muon.dynamic_difficulty;
 
 import com.mojang.logging.LogUtils;
-import dev.muon.dynamic_difficulty.api.LevelingAPI;
 import dev.muon.dynamic_difficulty.config.Configs;
-import dev.muon.dynamic_difficulty.player.PlayerLevelUpdateHandler;
-import dev.muon.dynamic_difficulty.player.PlaytimePlayerLevelProvider;
 import dev.muon.dynamic_difficulty.platform.PlatformHelper;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -22,11 +19,6 @@ public class DynamicDifficulty {
     public static void init() {
         Configs.register();
 
-        PlayerLevelUpdateHandler.registerCallback(PlayerLevelUpdateHandler::updatePlayerLevel);
-
-        LevelingAPI.registerPlayerLevelProvider(new PlaytimePlayerLevelProvider());
-        
-        // Mod-specific providers are registered in platform-specific init code
     }
 
     public static boolean isModLoaded(String modId) {

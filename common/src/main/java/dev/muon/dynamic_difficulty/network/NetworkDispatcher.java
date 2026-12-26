@@ -32,17 +32,17 @@ public class NetworkDispatcher {
     getHelper().sendToPlayer(player, new SyncLevelingData(entity)); 
   }
   
-  public static void syncLevelToAllPlayers(LivingEntity entity) {
-    if (entity.level().isClientSide()) return;
-    getHelper().sendToAllPlayers(entity.level().getServer(), new SyncLevelingData(entity));
-  }
-  
+
+  /**
+   * Sends a location-level notification to one player.
+   * The player is only the recipient; this does not read or assign a player level.
+   */
   public static void sendLocationEntry(ServerPlayer player, LocationEntry.EntryType entryType,
                                        Identifier locationId,
                                        int nonBypassingBonus, int bypassingBonus,
-                                       int baseLevel, int playerBonus, int displayedLevel, int maxLevel) {
+                                       int baseLevel, int displayedLevel, int maxLevel) {
     getHelper().sendToPlayer(player, new LocationEntry(entryType, locationId,
-            nonBypassingBonus, bypassingBonus, baseLevel, playerBonus, displayedLevel, maxLevel));
+            nonBypassingBonus, bypassingBonus, baseLevel, displayedLevel, maxLevel));
   }
 
 }
