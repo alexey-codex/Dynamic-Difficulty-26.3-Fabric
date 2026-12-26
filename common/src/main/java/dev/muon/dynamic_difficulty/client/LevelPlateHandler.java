@@ -44,7 +44,7 @@ public class LevelPlateHandler {
             return originalName;
         }
         
-        int entityLevel = LevelingAPI.getLevel(entity);
+        int entityLevel = getDisplayedLevel(entity);
 
         MutableComponent fullDisplayName = originalName.copy();
 
@@ -64,9 +64,14 @@ public class LevelPlateHandler {
      * Smooth level-only gradient. The effective level is clamped to [1, maxLevel],
      * so levels above the configured cap use exactly the max-level color.
      */
+    public static int getDisplayedLevel(LivingEntity entity) {
+        int maxLevel = Math.max(1, Configs.SYNC.maxLevel.get());
+        return Math.max(1, Math.min(LevelingAPI.getLevel(entity), maxLevel));
+    }
+
     public static int getLevelColor(LivingEntity entity) {
         int maxLevel = Math.max(1, Configs.SYNC.maxLevel.get());
-        int level = Math.max(1, Math.min(LevelingAPI.getLevel(entity), maxLevel));
+        int level = getDisplayedLevel(entity);
         float progress = maxLevel <= 1 ? 1.0F : (level - 1.0F) / (maxLevel - 1.0F);
 
         // Green -> yellow -> red, smoothly interpolated across the full level range.
