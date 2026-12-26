@@ -10,9 +10,8 @@ import org.jetbrains.annotations.Nullable;
  * (dimension → biome → structure → entity).
  *
  * <p>Each tier supplies the scaling factors below; later tiers may override fields by returning
- * non-null/non-zero values. {@link #attributeModifiers()}, {@link #playerLevelMultiplier()} and
- * {@link #applyLevelBonuses()} are nullable so callers can distinguish "this tier did not specify"
- * from "this tier explicitly set a value".
+ * non-null/non-zero values. {@link #attributeModifiers()} and {@link #applyLevelBonuses()} are
+ * nullable so callers can distinguish "this tier did not specify" from "this tier explicitly set a value".
  */
 public interface LevelingSettings {
 
