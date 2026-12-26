@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -30,7 +31,7 @@ public enum LevelComponentProvider implements IEntityComponentProvider {
         }
         
         Entity entity = entityAccessor.getEntity();
-        if (entity instanceof LivingEntity living) {
+        if (entity instanceof LivingEntity living && !(living instanceof Player)) {
             boolean showLevel =
                     LevelingAPI.hasLevel(living) && LevelingAPI.shouldShowLevel(living);
             if (!showLevel) return;
