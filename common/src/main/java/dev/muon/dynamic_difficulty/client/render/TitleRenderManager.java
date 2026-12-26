@@ -64,6 +64,7 @@ public class TitleRenderManager {
             structureTitleRenderer.renderText(partialTicks, guiGraphics);
             levelInfoRenderer.renderText(partialTicks, guiGraphics,
                     dimensionTitleRenderer, biomeTitleRenderer, structureTitleRenderer);
+            levelInfoRenderer.renderPersistentLevel(guiGraphics);
         }
     }
 
@@ -93,7 +94,7 @@ public class TitleRenderManager {
     }
 
     public void displayStructureTitle(Identifier structureId, int structureBonus, int baseLevel, int displayedLevel) {
-        updateLevelInfoIfChanged(displayedLevel);
+        updateLevelInfoIfChanged(displayedLevel, false);
 
         if (Configs.CLIENT.showStructureTitles.get()) {
             boolean shouldDisplay = !Configs.CLIENT.structureTitleOnlyAnnounceIfModified.get() || structureBonus > 0;
@@ -106,7 +107,7 @@ public class TitleRenderManager {
     }
 
     public void displayBiomeTitle(Identifier biomeId, int biomeBonus, int baseLevel, int displayedLevel) {
-        updateLevelInfoIfChanged(displayedLevel);
+        updateLevelInfoIfChanged(displayedLevel, true);
 
         if (Configs.CLIENT.showBiomeTitles.get()) {
             boolean shouldDisplay = !Configs.CLIENT.biomeTitleOnlyAnnounceIfModified.get() || biomeBonus > 0;
@@ -132,7 +133,7 @@ public class TitleRenderManager {
 
     /** Dimensions affect base level through settings, not bonuses. */
     public void displayDimensionTitle(Identifier dimensionId, int baseLevel, int displayedLevel) {
-        updateLevelInfoIfChanged(displayedLevel);
+        updateLevelInfoIfChanged(displayedLevel, false);
 
         if (Configs.CLIENT.showDimensionTitles.get()) {
             boolean shouldDisplay = true;
@@ -209,15 +210,19 @@ public class TitleRenderManager {
         }
     }
 
-    private void updateLevelInfoIfChanged(int displayedLevel) {
-        if (!Configs.CLIENT.showLevelInfo.get()) {
-            levelInfoRenderer.clearTimer();
-            lastDisplayedLevel = displayedLevel;
+    private void updateLevelInfoIfChanged(int displayedLevel, boolean biomeTransition) {
+        if (!shouldUpdateLevelInfo(displayedLevel)) {
             return;
         }
-        if (shouldUpdateLevelInfo(displayedLevel)) {
+
+        lastDisplayedLevel = displayedLevel;
+        levelInfoRenderer.setPersistentLevel(displayedLevel);
+
+        boolean suppressBiomePopup = biomeTransition && Configs.CLIENT.disableBiomeLevelInfo.get();
+        if (Configs.CLIENT.showLevelInfo.get() && !suppressBiomePopup) {
             levelInfoRenderer.displayLevelInfo(displayedLevel);
-            lastDisplayedLevel = displayedLevel;
+        } else {
+            levelInfoRenderer.clearTimer();
         }
     }
 
@@ -335,7 +340,7 @@ public class TitleRenderManager {
         dimensionTitleRenderer.displayedTitle = null;
         dimensionTitleRenderer.clearTimer();
 
-        levelInfoRenderer.clearTimer();
+        levelInfoRenderer.clearAll();
 
         lastDisplayedLevel = -1;
     }
