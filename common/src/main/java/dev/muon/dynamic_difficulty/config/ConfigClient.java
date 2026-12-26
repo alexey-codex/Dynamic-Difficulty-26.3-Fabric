@@ -218,7 +218,7 @@ public class ConfigClient extends Config {
 
     @Comment("\n--- Level Info / Сообщение об уровне ---\n" +
             "Show difficulty message on area entry. / Показывать уровень сложности при входе в область.")
-    public ValidatedBoolean showLevelInfo = new ValidatedBoolean(true);
+    public ValidatedBoolean showLevelInfo = new ValidatedBoolean(false);
 
     @Comment("Keep the current area level visible in the top-left corner.\\n" +
             "Постоянно показывать текущий уровень области в левом верхнем углу.")
