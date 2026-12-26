@@ -36,7 +36,7 @@ public enum LevelComponentProvider implements IEntityComponentProvider {
             if (!showLevel) return;
             
             int entityLevel = LevelingAPI.getLevel(living);
-            int color = LevelPlateHandler.getLevelColorRGB(Minecraft.getInstance().player, living);
+            int color = LevelPlateHandler.getLevelColorRGB(living);
             
             tooltip.add(Component.translatable("jade.dynamic_difficulty.tooltip", entityLevel)
                     .withStyle(style -> style.withColor(color)));
