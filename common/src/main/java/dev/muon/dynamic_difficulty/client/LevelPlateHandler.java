@@ -72,11 +72,18 @@ public class LevelPlateHandler {
     }
 
     public static int getLevelColor(LivingEntity entity) {
+        return getLevelColor(LevelingAPI.getLevel(entity));
+    }
+
+    /**
+     * Uses the exact same max-level-clamped green -> yellow -> red gradient
+     * for any displayed level, including the persistent HUD medallion.
+     */
+    public static int getLevelColor(int rawLevel) {
         int maxLevel = Math.max(1, Configs.SYNC.maxLevel.get());
-        int level = getGradientLevel(entity);
+        int level = Math.max(1, Math.min(rawLevel, maxLevel));
         float progress = maxLevel <= 1 ? 1.0F : (level - 1.0F) / (maxLevel - 1.0F);
 
-        // Green -> yellow -> red, smoothly interpolated across the full level range.
         int red;
         int green;
         if (progress <= 0.5F) {
