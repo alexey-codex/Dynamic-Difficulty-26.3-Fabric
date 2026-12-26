@@ -1,7 +1,6 @@
 package dev.muon.dynamic_difficulty.config;
 
 import dev.muon.dynamic_difficulty.DynamicDifficulty;
-import dev.muon.dynamic_difficulty.player.PlayerLevelDisplayStrategy;
 import dev.muon.dynamic_difficulty.util.LevelingUtils;
 import me.fzzyhmstrs.fzzy_config.annotations.Comment;
 import me.fzzyhmstrs.fzzy_config.config.Config;
@@ -11,7 +10,6 @@ import me.fzzyhmstrs.fzzy_config.validation.collection.ValidatedList;
 import me.fzzyhmstrs.fzzy_config.validation.minecraft.ValidatedIdentifier;
 import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedAny;
 import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedBoolean;
-import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedEnum;
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedDouble;
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedInt;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,7 +22,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -69,7 +66,7 @@ public class ConfigSync extends Config {
     public ValidatedInt startingLevel = new ValidatedInt(1);
 
     @Comment("Maximum level cap (0 for unlimited)")
-    public ValidatedInt maxLevel = new ValidatedInt(0);
+    public ValidatedInt maxLevel = new ValidatedInt(50, 10000, 1);
 
     @Comment("Random bonus levels added to entities (0-value)")
     public ValidatedInt randomLevelBonus = new ValidatedInt(0);
@@ -99,59 +96,6 @@ public class ConfigSync extends Config {
 
     @Comment("Exponential level scaling with depth")
     public ValidatedDouble levelPowerPerDeepness = new ValidatedDouble(0.0D);
-
-    @Comment("--- Player-Based Bonus Scaling ---\n" +
-            "Radius to search for players when calculating level bonuses")
-    public ValidatedDouble playerLevelRadius = new ValidatedDouble(128.0D);
-
-    @Comment("Multiplier for player level bonuses applied to mobs\n" +
-            "This scales the bonus that nearby players add to mob levels\n" +
-            "1.0 = 1 level per point (typically), 0.5 = half effect, 2.0 = double effect")
-    public ValidatedDouble playerLevelMultiplier = new ValidatedDouble(0.3D, 10.0D, 0.0D);
-
-    @Comment("Whether to factor in player levels when calculating mob levels")
-    public ValidatedBoolean applyPlayerBasedLeveling = new ValidatedBoolean(true);
-
-    @Comment("Whether player level bonuses bypass the maximum level cap\n" +
-            "When true (default), player bonuses are applied after the cap, allowing mobs to exceed max level\n" +
-            "When false, player bonuses are applied before the cap and can be limited by max level\n" +
-            "Similar to how structure/biome bonuses can have bypasses_cap set in their data files")
-    public ValidatedBoolean playerLevelBypassesCap = new ValidatedBoolean(true);
-
-    @Comment("How to aggregate multiple player level providers for display purposes\n" +
-            "This only affects what level is shown above the player's head.\n" +
-            "Mob scaling uses each provider's calculateBonusLevels() method instead.\n" +
-            "HIGHEST_PRIORITY: Use the provider with the highest priority (defined by the provider itself)\n" +
-            "MAX: Use the maximum level from all providers\n" +
-            "SUM: Add all provider levels together\n" +
-            "AVERAGE: Average all provider levels\n" +
-            "FIRST: Use only the first registered provider")
-    public ValidatedEnum<PlayerLevelDisplayStrategy> playerLevelDisplayStrategy =
-            new ValidatedEnum<>(PlayerLevelDisplayStrategy.HIGHEST_PRIORITY);
-
-    @Comment("How often (in ticks) to update player levels as a fallback (20 ticks = 1 second)\n" +
-            "Providers can trigger immediate updates via events, this is just a safety net\n" +
-            "Set to 0 to disable periodic updates (only event-driven updates will occur)")
-    public ValidatedInt playerLevelUpdateInterval = new ValidatedInt(600, 1200, 0);
-
-    @Comment("--- Playtime-Based Scaling ---\n" +
-            "Enable playtime-based level scaling\n" +
-            "When enabled, uses Minecraft's built-in playtime statistic (Stats.PLAY_TIME)\n" +
-            "Playtime is automatically tracked by Minecraft and persists across sessions")
-    public ValidatedBoolean enablePlaytimeScaling = new ValidatedBoolean(false);
-
-    @Comment("How many levels to add per hour of nearby-player playtime\n" +
-            "Playtime from all nearby players is averaged and converted to levels\n" +
-            "Example: 2 players with 10 and 20 hours = 15 hours average = 15 * this_value levels")
-    public ValidatedDouble levelsPerPlaytimeHour = new ValidatedDouble(0.1D);
-
-    @Comment("--- Puffish Skills Integration ---\n" +
-            "List of Puffish Skills tree IDs that should be excluded from player level calculations\n" +
-            "Trees in this list will not contribute their points to player-based mob level scaling\n" +
-            "Example: [\"puffish_skills:mining\", \"puffish_skills:combat\"]\n" +
-            "Leave empty to include all trees in mob scaling")
-    public ValidatedList<String> puffishSkillsTreeBlacklist = ValidatedList.ofString(
-            List.of("puffish_skills:mining"));
 
     @Comment("--- Entity Filtering ---\n" +
             "Whether passive mobs (animals) should be prevented from leveling")
