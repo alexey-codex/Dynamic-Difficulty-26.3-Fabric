@@ -99,9 +99,8 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
     }
 
     /**
-     * Draws a compact medieval pixel-art level plate in the top-left corner.
-     * The layered rectangular bevel recreates the visual language of the
-     * reference HUD without copying its original texture artwork.
+     * Draws a fixed-size circular medieval level medallion in the top-left.
+     * Its dimensions never change when the displayed level gains digits.
      */
     public void renderPersistentLevel(GuiGraphicsExtractor guiGraphics) {
         if (!Configs.CLIENT.showPersistentLevel.get() || persistentLevelInfo == null) {
@@ -111,46 +110,41 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
         guiGraphics.nextStratum();
         Font fontRenderer = Minecraft.getInstance().font;
 
+        final int size = 40;
+        final int x = 8;
+        final int y = 8;
+        final int cx = x + size / 2;
+        final int cy = y + size / 2;
+
+        // Pixel-stepped circular silhouette: shadow, dark outline, bronze rim.
+        drawMedallionLayer(guiGraphics, x + 2, y + 3, 0xA0000000);
+        drawMedallionLayer(guiGraphics, x, y, 0xFF160A08);
+        drawMedallionLayer(guiGraphics, x + 2, y + 2, 0xFF8A421F);
+        drawMedallionLayer(guiGraphics, x + 4, y + 4, 0xFFFFD18A);
+        drawMedallionLayer(guiGraphics, x + 6, y + 6, 0xFF32130F);
+        drawMedallionLayer(guiGraphics, x + 8, y + 8, 0xFF4A1D16);
+
         int textWidth = fontRenderer.width(persistentLevelInfo);
         int textHeight = fontRenderer.lineHeight;
-        int x = 8;
-        int y = 8;
-        int left = x;
-        int top = y;
-        int right = left + textWidth + 18;
-        int bottom = top + textHeight + 10;
-
-        // Drop shadow and stepped pixel corners.
-        guiGraphics.fill(left + 2, top + 3, right + 2, bottom + 3, 0x90000000);
-        guiGraphics.fill(left + 3, top, right - 3, top + 1, 0xFF1A0B08);
-        guiGraphics.fill(left + 1, top + 2, right - 1, bottom - 2, 0xFF1A0B08);
-        guiGraphics.fill(left + 3, bottom - 1, right - 3, bottom, 0xFF1A0B08);
-        guiGraphics.fill(left, top + 3, left + 1, bottom - 3, 0xFF1A0B08);
-        guiGraphics.fill(right - 1, top + 3, right, bottom - 3, 0xFF1A0B08);
-
-        // Outer warm bronze frame.
-        guiGraphics.fill(left + 3, top + 1, right - 3, top + 2, 0xFFFFD18A);
-        guiGraphics.fill(left + 1, top + 3, left + 2, bottom - 3, 0xFFFFD18A);
-        guiGraphics.fill(right - 2, top + 3, right - 1, bottom - 3, 0xFF8A421F);
-        guiGraphics.fill(left + 3, bottom - 2, right - 3, bottom - 1, 0xFF8A421F);
-        guiGraphics.fill(left + 2, top + 2, right - 2, top + 3, 0xFFB96B32);
-        guiGraphics.fill(left + 2, bottom - 3, right - 2, bottom - 2, 0xFF5B2819);
-
-        // Recessed dark wine-brown face.
-        guiGraphics.fill(left + 4, top + 3, right - 4, bottom - 3, 0xFF32130F);
-        guiGraphics.fill(left + 5, top + 4, right - 5, bottom - 4, 0xFF4A1D16);
-        guiGraphics.fill(left + 5, top + 4, right - 5, top + 5, 0xFF71321F);
-        guiGraphics.fill(left + 5, bottom - 5, right - 5, bottom - 4, 0xFF260D0A);
-
-        // Small gold pixel glints at the stepped corners.
-        guiGraphics.fill(left + 2, top + 3, left + 3, top + 4, 0xFFFFE0A5);
-        guiGraphics.fill(right - 3, top + 3, right - 2, top + 4, 0xFFD58A45);
-        guiGraphics.fill(left + 2, bottom - 4, left + 3, bottom - 3, 0xFF8A421F);
-        guiGraphics.fill(right - 3, bottom - 4, right - 2, bottom - 3, 0xFFFFC477);
-
-        int textX = left + (right - left - textWidth) / 2;
-        int textY = top + (bottom - top - textHeight) / 2;
+        int textX = cx - textWidth / 2;
+        int textY = cy - textHeight / 2;
         guiGraphics.text(fontRenderer, persistentLevelInfo, textX, textY, 0xFFFFE2B0, true);
+    }
+
+    /**
+     * Draws a pixel-art circle using horizontal bands. The same fixed
+     * dimensions are used for every layer to keep the medallion perfectly round.
+     */
+    private void drawMedallionLayer(GuiGraphicsExtractor guiGraphics, int x, int y, int color) {
+        guiGraphics.fill(x + 14, y, x + 26, y + 2, color);
+        guiGraphics.fill(x + 8, y + 2, x + 32, y + 5, color);
+        guiGraphics.fill(x + 4, y + 5, x + 36, y + 9, color);
+        guiGraphics.fill(x + 2, y + 9, x + 38, y + 15, color);
+        guiGraphics.fill(x, y + 15, x + 40, y + 25, color);
+        guiGraphics.fill(x + 2, y + 25, x + 38, y + 31, color);
+        guiGraphics.fill(x + 4, y + 31, x + 36, y + 35, color);
+        guiGraphics.fill(x + 8, y + 35, x + 32, y + 38, color);
+        guiGraphics.fill(x + 14, y + 38, x + 26, y + 40, color);
     }
 
     public void clearAll() {
