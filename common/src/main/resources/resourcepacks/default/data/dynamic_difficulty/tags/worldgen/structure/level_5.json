@@ -356,6 +356,10 @@
     {
       "id": "nova_structures:surface_trial_dungeon_swamp",
       "required": false
+    },
+    {
+      "id": "nova_structures:shrine_tower",
+      "required": false
     }
   ]
 }
