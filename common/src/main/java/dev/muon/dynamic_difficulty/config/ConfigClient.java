@@ -63,17 +63,9 @@ public class ConfigClient extends Config {
             "Добавлять уровни к именам мобов.")
     public ValidatedBoolean injectLevelIntoMobs = new ValidatedBoolean(true);
 
-    @Comment("Add levels to player nameplates.\n" +
-            "Добавлять уровни к именам игроков.")
-    public ValidatedBoolean injectLevelIntoPlayers = new ValidatedBoolean(true);
-
     @Comment("Override vanilla mob nameplate visibility.\n" +
             "Игнорировать стандартные правила видимости имён мобов.")
     public ValidatedBoolean overrideMobNameplateVisibility = new ValidatedBoolean(true);
-
-    @Comment("Override vanilla player nameplate visibility.\n" +
-            "Игнорировать стандартные правила видимости имён игроков.")
-    public ValidatedBoolean overridePlayerNameplateVisibility = new ValidatedBoolean(true);
 
     @Comment("\n--- Integrations / Интеграции ---\n" +
             "Show levels in Jade. / Показывать уровни в Jade.")
