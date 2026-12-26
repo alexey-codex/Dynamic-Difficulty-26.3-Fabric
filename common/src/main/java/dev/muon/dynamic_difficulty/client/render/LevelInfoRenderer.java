@@ -124,9 +124,9 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
             "dynamic_difficulty", "textures/gui/medallion_purple.png");
 
     /**
-     * Renders the selected pixel-art medallion texture. Each difficulty tier
-     * has its own complete texture so the metal frame, four crystals and inner
-     * ring all change color together without tinting the charcoal stone or text.
+     * Draws the fixed 32x32 pixel-art texture at a 40x40 GUI size.
+     * The texture itself never animates; only the level number performs a
+     * short two-beat pop when the area level changes.
      */
     public void renderPersistentLevel(GuiGraphicsExtractor guiGraphics) {
         if (!Configs.CLIENT.showPersistentLevel.get() || persistentLevelInfo == null) {
@@ -137,39 +137,42 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
         Font fontRenderer = Minecraft.getInstance().font;
         Identifier texture = getMedallionTexture(persistentLevel);
 
-        long elapsed = System.currentTimeMillis() - levelChangeAnimationStart;
-        float animationProgress = elapsed >= 0 && elapsed < LEVEL_CHANGE_ANIMATION_MS
-                ? 1.0F - (float) elapsed / LEVEL_CHANGE_ANIMATION_MS : 0.0F;
-        float pulse = animationProgress > 0.0F
-                ? (float) Math.sin(animationProgress * Math.PI) : 0.0F;
-
         int centerX = MEDALLION_X + MEDALLION_SIZE / 2;
         int centerY = MEDALLION_Y + MEDALLION_SIZE / 2;
-        float scale = 1.0F + pulse * 0.10F;
-        int drawSize = Math.round(MEDALLION_SIZE * scale);
-        int drawX = centerX - drawSize / 2;
-        int drawY = centerY - drawSize / 2;
 
-        // Colored halo briefly expands around the complete frame and crystals.
-        if (pulse > 0.0F) {
-            int haloSize = Math.round(drawSize * (1.12F + pulse * 0.08F));
-            int haloX = centerX - haloSize / 2;
-            int haloY = centerY - haloSize / 2;
-            int haloAlpha = Math.min(115, Math.round(pulse * 115.0F));
-            int haloTint = (haloAlpha << 24) | 0x00FFFFFF;
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture,
-                    haloX, haloY, 0.0F, 0.0F, haloSize, haloSize, 32, 32, haloTint);
+        // Draw the 32x32 source region at a fixed 40x40 size using the pose.
+        // Keeping source and texture dimensions equal prevents sampling pixels
+        // outside the PNG, which caused the stray fragments in the previous build.
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().translate(centerX, centerY);
+        guiGraphics.pose().scale(MEDALLION_SIZE / 32.0F, MEDALLION_SIZE / 32.0F);
+        guiGraphics.pose().translate(-16.0F, -16.0F);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture,
+                0, 0, 0.0F, 0.0F, 32, 32, 32, 32);
+        guiGraphics.pose().popMatrix();
+
+        // Animate only the number: two quick heartbeat-like pops, then settle.
+        long elapsed = System.currentTimeMillis() - levelChangeAnimationStart;
+        float progress = elapsed >= 0L && elapsed < LEVEL_CHANGE_ANIMATION_MS
+                ? (float) elapsed / LEVEL_CHANGE_ANIMATION_MS : 1.0F;
+        float beat = 0.0F;
+        if (progress < 0.22F) {
+            beat = (float) Math.sin((progress / 0.22F) * Math.PI);
+        } else if (progress < 0.43F) {
+            beat = 0.62F * (float) Math.sin(((progress - 0.22F) / 0.21F) * Math.PI);
         }
 
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture,
-                drawX, drawY, 0.0F, 0.0F, drawSize, drawSize, 32, 32);
-
-        // The level number remains white and is centered independently of digit count.
         int textWidth = fontRenderer.width(persistentLevelInfo);
         int textHeight = fontRenderer.lineHeight;
-        int textX = centerX - textWidth / 2;
-        int textY = centerY - textHeight / 2;
-        guiGraphics.text(fontRenderer, persistentLevelInfo, textX, textY, 0xFFFFFFFF, true);
+        float numberScale = 1.0F + beat * 0.42F;
+        float bounceY = -beat * 2.0F;
+
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().translate(centerX, centerY + bounceY);
+        guiGraphics.pose().scale(numberScale, numberScale);
+        guiGraphics.text(fontRenderer, persistentLevelInfo,
+                -textWidth / 2, -textHeight / 2, 0xFFFFFFFF, true);
+        guiGraphics.pose().popMatrix();
     }
 
     private Identifier getMedallionTexture(int level) {
