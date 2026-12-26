@@ -24,7 +24,6 @@ public record DimensionLevelingSettings(
         @Nullable BlockPos spawnPosOverride,
         int seaLevel,
         @Nullable Map<Attribute, AttributeModifier> attributeModifiers,
-        @Nullable Double playerLevelMultiplier,
         @Nullable ApplyLevelBonuses applyLevelBonuses)
         implements LevelingSettings {
 
@@ -40,7 +39,6 @@ public record DimensionLevelingSettings(
             Optional<BlockPos> spawnPosOverride,
             Optional<Integer> seaLevel,
             Optional<Map<Attribute, AttributeModifier>> attributeModifiers,
-            Optional<Double> playerLevelMultiplier,
             Optional<ApplyLevelBonuses> applyLevelBonuses
     ) {
         public DimensionLevelingSettings resolve() {
@@ -56,7 +54,6 @@ public record DimensionLevelingSettings(
                     spawnPosOverride.orElse(null),
                     seaLevel.orElse(64),
                     attributeModifiers.orElse(null),
-                    playerLevelMultiplier.orElse(null),
                     applyLevelBonuses.orElse(null)
             );
         }
@@ -65,13 +62,11 @@ public record DimensionLevelingSettings(
     public record ApplyLevelBonuses(
             boolean biome,
             boolean structure,
-            boolean player
     ) {
         public static final Codec<ApplyLevelBonuses> CODEC = RecordCodecBuilder.create(instance ->
                 instance.group(
                         Codec.BOOL.fieldOf("biome").forGetter(ApplyLevelBonuses::biome),
-                        Codec.BOOL.fieldOf("structure").forGetter(ApplyLevelBonuses::structure),
-                        Codec.BOOL.fieldOf("player").forGetter(ApplyLevelBonuses::player)
+                        Codec.BOOL.fieldOf("structure").forGetter(ApplyLevelBonuses::structure)
                 ).apply(instance, ApplyLevelBonuses::new)
         );
     }
@@ -96,7 +91,6 @@ public record DimensionLevelingSettings(
             SPAWN_POS_OVERRIDE_CODEC.optionalFieldOf("spawn_pos_override").forGetter(RawSettings::spawnPosOverride),
             Codec.INT.optionalFieldOf("sea_level").forGetter(RawSettings::seaLevel),
             ATTRIBUTE_MODIFIERS_CODEC.optionalFieldOf("attribute_modifiers").forGetter(RawSettings::attributeModifiers),
-            Codec.DOUBLE.optionalFieldOf("player_level_multiplier").forGetter(RawSettings::playerLevelMultiplier),
             ApplyLevelBonuses.CODEC.optionalFieldOf("apply_level_bonuses").forGetter(RawSettings::applyLevelBonuses)
     ).apply(instance, RawSettings::new));
 
@@ -119,7 +113,6 @@ public record DimensionLevelingSettings(
                     Optional.ofNullable(settings.spawnPosOverride()),
                     Optional.of(settings.seaLevel()),
                     Optional.ofNullable(settings.attributeModifiers()),
-                    Optional.ofNullable(settings.playerLevelMultiplier()),
                     Optional.ofNullable(settings.applyLevelBonuses())
             )
     );
@@ -136,7 +129,6 @@ public record DimensionLevelingSettings(
                 Configs.SYNC.randomLevelBonus.get(),
                 null,
                 64,
-                null,
                 null,
                 null
         );
