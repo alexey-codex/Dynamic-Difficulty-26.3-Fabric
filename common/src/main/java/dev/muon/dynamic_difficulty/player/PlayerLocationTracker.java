@@ -128,7 +128,7 @@ public class PlayerLocationTracker {
     private static void sendBiomeEntry(ServerPlayer player, UUID playerId, PlayerLocationState state, Identifier currentBiome,
             BiomeBonus biomeBonus, int currentBaseLevel, int displayedLevel, int maxLevel) {
         playerStates.put(playerId, new PlayerLocationState(state.structureId(), currentBiome, state.dimension(), displayedLevel));
-        DynamicDifficulty.LOGGER.debug("Biome notification for {}: base={}, biome={}+{}, player={}",
+        DynamicDifficulty.LOGGER.debug("Biome notification for {}: base={}, biome={}+{}, playerScaling=disabled",
                 player.getName().getString(), currentBaseLevel,
                 biomeBonus.nonBypassingBonus(), biomeBonus.bypassingBonus());
         NetworkDispatcher.sendLocationEntry(player, LocationEntry.EntryType.BIOME,
@@ -138,7 +138,7 @@ public class PlayerLocationTracker {
 
     private static void sendDisplayedLevelEntry(ServerPlayer player, UUID playerId, PlayerLocationState state,
             ResourceKey<Level> currentDimension, Identifier currentBiome, BiomeBonus biomeBonus,
-            int currentBaseLevel, int playerBonus, int displayedLevel, int maxLevel) {
+            int currentBaseLevel, int displayedLevel, int maxLevel) {
         // Pick the most informative location id we have.
         playerStates.put(playerId, new PlayerLocationState(state.structureId(), state.biomeId(), state.dimension(), displayedLevel));
         if (currentBiome != null) {
