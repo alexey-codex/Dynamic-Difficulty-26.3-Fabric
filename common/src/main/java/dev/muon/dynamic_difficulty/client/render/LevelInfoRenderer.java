@@ -1,6 +1,7 @@
 package dev.muon.dynamic_difficulty.client.render;
 
 import dev.muon.dynamic_difficulty.DynamicDifficulty;
+import dev.muon.dynamic_difficulty.client.LevelPlateHandler;
 import dev.muon.dynamic_difficulty.config.ConfigClient;
 import dev.muon.dynamic_difficulty.config.Configs;
 import net.minecraft.client.Minecraft;
@@ -157,13 +158,7 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
     }
 
     private int getLevelFrameColor(int level) {
-        if (level <= 5) return 0xFFB87333;
-        if (level <= 10) return 0xFFC0C8D2;
-        if (level <= 20) return 0xFFFFC857;
-        if (level <= 30) return 0xFF42B883;
-        if (level <= 40) return 0xFF4D9DE0;
-        if (level <= 50) return 0xFFB07CC6;
-        return 0xFFE05252;
+        return LevelPlateHandler.getLevelColor(level);
     }
 
     private int shadeColor(int argb, float factor) {
