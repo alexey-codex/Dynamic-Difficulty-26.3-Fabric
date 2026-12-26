@@ -166,8 +166,7 @@ public class LevelingUtils {
      * Calculates the final displayed level considering max level cap and bypassing bonuses.
      * This matches the logic in LevelingSystem.calculateLevelForEntity() for display purposes.
      *
-     * <p>The {@code playerBonus} is routed to the bypassing or non-bypassing bucket based on
-     * {@code Configs.SYNC.playerLevelBypassesCap}, mirroring the spawn-time logic.
+     * Structure and biome bonuses are split into cap-respecting and cap-bypassing buckets.
      *
      * @param baseLevel The base level (starting level + distance + day bonuses)
      * @param structureBonus The structure bonus info
@@ -227,7 +226,7 @@ public class LevelingUtils {
     }
 
     /**
-     * Calculates the final displayed level (without player bonus) for client display.
+     * Calculates the final displayed mob level for client display.
      * Resolves the leveling chain internally; callers that already have resolved settings
      * should use the {@link #calculateDisplayedLevel(LevelingSettings, int, StructureBonus, BiomeBonus)}
      * overload.
