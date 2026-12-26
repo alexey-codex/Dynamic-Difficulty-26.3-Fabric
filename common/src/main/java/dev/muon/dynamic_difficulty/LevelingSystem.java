@@ -120,13 +120,10 @@ public class LevelingSystem {
         int initialLevel = calculateInitialLevel(entity, settings);
         BonusBreakdown bonuses = calculateAllBonuses(entity, settings);
 
-        int uncappedLevel = initialLevel + bonuses.nonBypassing() + bonuses.bypassing();
-        int maxLevel = Math.max(1, settings.maxLevel());
-        int finalLevel = Math.min(Math.max(1, uncappedLevel), maxLevel);
-        if (finalLevel != uncappedLevel) {
-            DynamicDifficulty.LOGGER.debug("{} capped at max level: {} -> {}",
-                entity.getType().getDescription().getString(), uncappedLevel, finalLevel);
-        }
+        int beforeCap = initialLevel + bonuses.nonBypassing();
+        int maxLevel = settings.maxLevel();
+        int capped = maxLevel > 1 ? Math.min(beforeCap, maxLevel) : beforeCap;
+        int finalLevel = Math.max(1, capped + bonuses.bypassing());
         DynamicDifficulty.LOGGER.debug("{} level calculated: base={}, non-bypassing={}, capped={}, bypassing={}, final={}",
             entity.getType().getDescription().getString(),
             initialLevel, bonuses.nonBypassing(), capped, bonuses.bypassing(), finalLevel);
@@ -134,8 +131,7 @@ public class LevelingSystem {
     }
 
     private static int getFixedLevel(LivingEntity entity) {
-        LevelingSettings settings = getLevelingSettings(entity);
-        return Math.min(Math.max(1, settings.startingLevel()), Math.max(1, settings.maxLevel()));
+        return getLevelingSettings(entity).startingLevel();
     }
 
     private static int calculateInitialLevel(LivingEntity entity, LevelingSettings settings) {
@@ -283,52 +279,6 @@ public class LevelingSystem {
 
         EntityLevelingSettings entityResolved = EntityLevelingSettingsStore.get(entity.getType(), prior);
         return entityResolved != null ? entityResolved : prior;
-    }
-
-    /**
-     * Gets the level contribution from nearby players. Resolves the entity's leveling chain
-     * internally; callers that already have resolved settings should use the
-     * {@link #getLevelsFromNearbyPlayers(ServerLevel, LivingEntity, LevelingSettings)} overload.
-     */
-    public static int getLevelsFromNearbyPlayers(ServerLevel level, LivingEntity entity) {
-        return getLevelsFromNearbyPlayers(level, entity, getLevelingSettings(entity));
-    }
-
-    public static int getLevelsFromNearbyPlayers(ServerLevel level, LivingEntity entity, LevelingSettings settings) {
-        if (!Configs.SYNC.applyPlayerBasedLeveling.get()) {
-            DynamicDifficulty.LOGGER.debug("Player-based leveling disabled in config");
-            return 0;
-        }
-
-        double radius = Configs.SYNC.playerLevelRadius.get();
-        List<ServerPlayer> nearbyPlayers = level.getEntitiesOfClass(ServerPlayer.class,
-                entity.getBoundingBox().inflate(radius));
-
-        if (nearbyPlayers.isEmpty()) {
-            DynamicDifficulty.LOGGER.debug("No players within {} blocks of {}", radius,
-                entity.getType().getDescription().getString());
-            return 0;
-        }
-
-        DynamicDifficulty.LOGGER.debug("Found {} players near {}: {}",
-            nearbyPlayers.size(),
-            entity.getType().getDescription().getString(),
-            nearbyPlayers.stream().map(p -> p.getName().getString()).toList());
-
-        int total = PlayerLevelProvider.sumBonusLevels(nearbyPlayers);
-        DynamicDifficulty.LOGGER.debug("Total player bonus from {} providers: {}",
-            PlayerLevelProvider.getProviders().size(), total);
-
-        Double multiplierOverride = settings.playerLevelMultiplier();
-        double multiplier = multiplierOverride != null ? multiplierOverride : Configs.SYNC.playerLevelMultiplier.get();
-        int scaledBonus = (int) (total * multiplier);
-
-        if (multiplier != 1.0 || multiplierOverride != null) {
-            DynamicDifficulty.LOGGER.debug("Player bonus scaled: {} * {} = {} (override={})",
-                total, multiplier, scaledBonus, multiplierOverride);
-        }
-
-        return scaledBonus;
     }
 
     public static StructureBonus getStructureBonus(LivingEntity entity) {
