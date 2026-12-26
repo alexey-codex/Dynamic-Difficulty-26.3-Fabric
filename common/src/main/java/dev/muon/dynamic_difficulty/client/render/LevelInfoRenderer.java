@@ -99,8 +99,9 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
     }
 
     /**
-     * Draws a compact Minecraft-style panel in the top-left corner.
-     * This HUD is independent from the temporary area-entry notification.
+     * Draws a compact medieval pixel-art level plate in the top-left corner.
+     * The layered rectangular bevel recreates the visual language of the
+     * reference HUD without copying its original texture artwork.
      */
     public void renderPersistentLevel(GuiGraphicsExtractor guiGraphics) {
         if (!Configs.CLIENT.showPersistentLevel.get() || persistentLevelInfo == null) {
@@ -109,23 +110,47 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
 
         guiGraphics.nextStratum();
         Font fontRenderer = Minecraft.getInstance().font;
-        int x = 8;
-        int y = 8;
+
         int textWidth = fontRenderer.width(persistentLevelInfo);
         int textHeight = fontRenderer.lineHeight;
+        int x = 8;
+        int y = 8;
+        int left = x;
+        int top = y;
+        int right = left + textWidth + 18;
+        int bottom = top + textHeight + 10;
 
-        int left = x - 5;
-        int top = y - 4;
-        int right = x + textWidth + 5;
-        int bottom = y + textHeight + 4;
+        // Drop shadow and stepped pixel corners.
+        guiGraphics.fill(left + 2, top + 3, right + 2, bottom + 3, 0x90000000);
+        guiGraphics.fill(left + 3, top, right - 3, top + 1, 0xFF1A0B08);
+        guiGraphics.fill(left + 1, top + 2, right - 1, bottom - 2, 0xFF1A0B08);
+        guiGraphics.fill(left + 3, bottom - 1, right - 3, bottom, 0xFF1A0B08);
+        guiGraphics.fill(left, top + 3, left + 1, bottom - 3, 0xFF1A0B08);
+        guiGraphics.fill(right - 1, top + 3, right, bottom - 3, 0xFF1A0B08);
 
-        // Dark translucent panel with a restrained gold pixel border.
-        guiGraphics.fill(left, top, right, bottom, 0xB0101010);
-        guiGraphics.fill(left, top, right, top + 1, 0xFFD4AF58);
-        guiGraphics.fill(left, bottom - 1, right, bottom, 0xFFD4AF58);
-        guiGraphics.fill(left, top, left + 1, bottom, 0xFFD4AF58);
-        guiGraphics.fill(right - 1, top, right, bottom, 0xFFD4AF58);
-        guiGraphics.text(fontRenderer, persistentLevelInfo, x, y, 0xFFFFD66E, true);
+        // Outer warm bronze frame.
+        guiGraphics.fill(left + 3, top + 1, right - 3, top + 2, 0xFFFFD18A);
+        guiGraphics.fill(left + 1, top + 3, left + 2, bottom - 3, 0xFFFFD18A);
+        guiGraphics.fill(right - 2, top + 3, right - 1, bottom - 3, 0xFF8A421F);
+        guiGraphics.fill(left + 3, bottom - 2, right - 3, bottom - 1, 0xFF8A421F);
+        guiGraphics.fill(left + 2, top + 2, right - 2, top + 3, 0xFFB96B32);
+        guiGraphics.fill(left + 2, bottom - 3, right - 2, bottom - 2, 0xFF5B2819);
+
+        // Recessed dark wine-brown face.
+        guiGraphics.fill(left + 4, top + 3, right - 4, bottom - 3, 0xFF32130F);
+        guiGraphics.fill(left + 5, top + 4, right - 5, bottom - 4, 0xFF4A1D16);
+        guiGraphics.fill(left + 5, top + 4, right - 5, top + 5, 0xFF71321F);
+        guiGraphics.fill(left + 5, bottom - 5, right - 5, bottom - 4, 0xFF260D0A);
+
+        // Small gold pixel glints at the stepped corners.
+        guiGraphics.fill(left + 2, top + 3, left + 3, top + 4, 0xFFFFE0A5);
+        guiGraphics.fill(right - 3, top + 3, right - 2, top + 4, 0xFFD58A45);
+        guiGraphics.fill(left + 2, bottom - 4, left + 3, bottom - 3, 0xFF8A421F);
+        guiGraphics.fill(right - 3, bottom - 4, right - 2, bottom - 3, 0xFFFFC477);
+
+        int textX = left + (right - left - textWidth) / 2;
+        int textY = top + (bottom - top - textHeight) / 2;
+        guiGraphics.text(fontRenderer, persistentLevelInfo, textX, textY, 0xFFFFE2B0, true);
     }
 
     public void clearAll() {
