@@ -9,7 +9,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
-import net.minecraft.Util;
 
 public class LevelInfoRenderer extends TitleRenderer<Void> {
     private static final int NO_RECENT_ENTRY_TRACKING = 0;
@@ -102,7 +101,7 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
     public void setPersistentLevel(int displayedLevel) {
         if (persistentLevel != displayedLevel) {
             persistentLevel = displayedLevel;
-            levelChangeAnimationStart = Util.getMillis();
+            levelChangeAnimationStart = System.currentTimeMillis();
         }
         persistentLevelInfo = Component.literal(Integer.toString(displayedLevel));
     }
