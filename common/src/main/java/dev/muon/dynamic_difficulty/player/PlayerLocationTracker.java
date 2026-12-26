@@ -147,7 +147,7 @@ public class PlayerLocationTracker {
                     currentBaseLevel, displayedLevel, maxLevel);
         } else {
             NetworkDispatcher.sendLocationEntry(player, LocationEntry.EntryType.DIMENSION,
-                    currentDimension.identifier(), 0, 0, currentBaseLevel, 0, displayedLevel, maxLevel);
+                    currentDimension.identifier(), 0, 0, currentBaseLevel, displayedLevel, maxLevel);
         }
         DynamicDifficulty.LOGGER.debug("Displayed level update for {}: displayed={} (was {}), base={}, player={}",
                 player.getName().getString(), displayedLevel, state.lastDisplayedLevel(), currentBaseLevel);
