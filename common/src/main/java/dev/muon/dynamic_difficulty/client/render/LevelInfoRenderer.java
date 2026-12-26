@@ -108,6 +108,7 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
         persistentLevelInfo = Component.literal(Integer.toString(displayedLevel));
     }
 
+    // Pixel-art textures keep the full frame and all four crystals tier-colored.
     private static final int MEDALLION_SIZE = 40;
     private static final int MEDALLION_X = 8;
     private static final int MEDALLION_Y = 8;
