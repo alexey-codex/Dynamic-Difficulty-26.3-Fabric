@@ -105,8 +105,8 @@ public class TitleRenderManager {
         }
     }
 
-    public void displayBiomeTitle(Identifier biomeId, int biomeBonus, int baseLevel, int playerBonus, int displayedLevel) {
-        updateLevelInfoIfChanged(displayedLevel, playerBonus);
+    public void displayBiomeTitle(Identifier biomeId, int biomeBonus, int baseLevel, int displayedLevel) {
+        updateLevelInfoIfChanged(displayedLevel);
 
         if (Configs.CLIENT.showBiomeTitles.get()) {
             boolean shouldDisplay = !Configs.CLIENT.biomeTitleOnlyAnnounceIfModified.get() || biomeBonus > 0;
@@ -131,8 +131,8 @@ public class TitleRenderManager {
     }
 
     /** Dimensions affect base level through settings, not bonuses. */
-    public void displayDimensionTitle(Identifier dimensionId, int baseLevel, int playerBonus, int displayedLevel) {
-        updateLevelInfoIfChanged(displayedLevel, playerBonus);
+    public void displayDimensionTitle(Identifier dimensionId, int baseLevel, int displayedLevel) {
+        updateLevelInfoIfChanged(displayedLevel);
 
         if (Configs.CLIENT.showDimensionTitles.get()) {
             boolean shouldDisplay = true;
