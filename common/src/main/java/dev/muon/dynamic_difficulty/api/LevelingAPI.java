@@ -187,7 +187,7 @@ public class LevelingAPI {
      *
      * <p>This does NOT include:
      * <ul>
-     *     *   <li>Random variation (per-entity)</li>
+     *   <li>Random variation (per-entity)</li>
      *   <li>Entity-specific settings overrides</li>
      * </ul>
      *
