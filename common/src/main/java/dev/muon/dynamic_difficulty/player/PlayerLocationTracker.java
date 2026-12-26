@@ -3,12 +3,9 @@ package dev.muon.dynamic_difficulty.player;
 import dev.muon.dynamic_difficulty.DynamicDifficulty;
 import dev.muon.dynamic_difficulty.api.BiomeBonus;
 import dev.muon.dynamic_difficulty.api.LevelingAPI;
-import dev.muon.dynamic_difficulty.api.PlayerLevelProvider;
 import dev.muon.dynamic_difficulty.api.StructureBonus;
-import dev.muon.dynamic_difficulty.config.Configs;
 import dev.muon.dynamic_difficulty.network.NetworkDispatcher;
 import dev.muon.dynamic_difficulty.network.message.LocationEntry;
-import dev.muon.dynamic_difficulty.settings.LevelingSettings;
 import dev.muon.dynamic_difficulty.util.LevelingUtils;
 import dev.muon.dynamic_difficulty.util.LocationBonusUtils;
 import net.minecraft.core.BlockPos;
@@ -57,21 +54,6 @@ public class PlayerLocationTracker {
         return cleaned;
     }
 
-    /**
-     * Calculates the player-based bonus level for mob scaling, using the already-resolved chain
-     * settings at the player's position so biome/structure overrides of {@code playerLevelMultiplier}
-     * are honoured.
-     */
-    private static int calculatePlayerBonus(ServerPlayer player, LevelingSettings settings) {
-        if (!Configs.SYNC.applyPlayerBasedLeveling.get()) {
-            return 0;
-        }
-        int rawBonus = PlayerLevelProvider.sumBonusLevels(List.of(player));
-        Double override = settings.playerLevelMultiplier();
-        double multiplier = override != null ? override : Configs.SYNC.playerLevelMultiplier.get();
-        return (int) (rawBonus * multiplier);
-    }
-
     public static void updatePlayerLocation(ServerPlayer player) {
         BlockPos playerPos = player.blockPosition();
         ServerLevel level = player.level();
@@ -81,9 +63,8 @@ public class PlayerLocationTracker {
         PlayerLocationState state = playerStates.getOrDefault(playerId, PlayerLocationState.EMPTY);
 
         // Resolve the position-level settings chain ONCE and reuse for all derived calculations.
-        LevelingSettings positionSettings = LocationBonusUtils.resolveLocationSettings(level, playerPos);
+        var positionSettings = LocationBonusUtils.resolveLocationSettings(level, playerPos);
         int currentBaseLevel = LevelingUtils.calculateBaseEntityLevel(level, playerPos, positionSettings);
-        int playerBonus = calculatePlayerBonus(player, positionSettings);
 
         // Detect ALL structures (including those without bonuses); client decides what to display.
         StructureBonus structureBonus = LocationBonusUtils.getStructureAt(level, playerPos, false);
@@ -107,30 +88,30 @@ public class PlayerLocationTracker {
 
         // Priority: dimension > structure > biome > displayed-level (only one packet per tick).
         if (dimensionChanged) {
-            sendDimensionEntry(player, playerId, currentDimension, currentBaseLevel, playerBonus, displayedLevel, maxLevel);
+            sendDimensionEntry(player, playerId, currentDimension, currentBaseLevel, 0, displayedLevel, maxLevel);
             return;
         }
 
         if (structureChanged) {
-            sendStructureEntry(player, playerId, state, currentStructure, structureBonus, currentBaseLevel, playerBonus, displayedLevel, maxLevel);
+            sendStructureEntry(player, playerId, state, currentStructure, structureBonus, currentBaseLevel, 0, displayedLevel, maxLevel);
             return;
         }
 
         if (biomeChanged) {
-            sendBiomeEntry(player, playerId, state, currentBiome, biomeBonus, currentBaseLevel, playerBonus, displayedLevel, maxLevel);
+            sendBiomeEntry(player, playerId, state, currentBiome, biomeBonus, currentBaseLevel, 0, displayedLevel, maxLevel);
             return;
         }
 
-        sendDisplayedLevelEntry(player, playerId, state, currentDimension, currentBiome, biomeBonus, currentBaseLevel, playerBonus, displayedLevel, maxLevel);
+        sendDisplayedLevelEntry(player, playerId, state, currentDimension, currentBiome, biomeBonus, currentBaseLevel, 0, displayedLevel, maxLevel);
     }
 
     private static void sendDimensionEntry(ServerPlayer player, UUID playerId, ResourceKey<Level> currentDimension,
-            int currentBaseLevel, int playerBonus, int displayedLevel, int maxLevel) {
+            int currentBaseLevel, int displayedLevel, int maxLevel) {
         playerStates.put(playerId, new PlayerLocationState(null, null, currentDimension, displayedLevel));
-        DynamicDifficulty.LOGGER.debug("Dimension notification for {}: base={}, player={}",
-                player.getName().getString(), currentBaseLevel, playerBonus);
+        DynamicDifficulty.LOGGER.debug("Dimension notification for {}: base={}, playerBonus=0",
+                player.getName().getString(), currentBaseLevel);
         NetworkDispatcher.sendLocationEntry(player, LocationEntry.EntryType.DIMENSION,
-                currentDimension.identifier(), 0, 0, currentBaseLevel, playerBonus, displayedLevel, maxLevel);
+                currentDimension.identifier(), 0, 0, currentBaseLevel, 0, displayedLevel, maxLevel);
     }
 
     private static void sendStructureEntry(ServerPlayer player, UUID playerId, PlayerLocationState state, Identifier currentStructure,
@@ -140,9 +121,9 @@ public class PlayerLocationTracker {
         int sentNonBypassing = currentStructure != null ? structureBonus.nonBypassingBonus() : 0;
         int sentBypassing = currentStructure != null ? structureBonus.bypassingBonus() : 0;
         DynamicDifficulty.LOGGER.debug("Structure notification for {}: base={}, structure={}+{}, player={}",
-                player.getName().getString(), currentBaseLevel, sentNonBypassing, sentBypassing, playerBonus);
+                player.getName().getString(), currentBaseLevel, sentNonBypassing, sentBypassing);
         NetworkDispatcher.sendLocationEntry(player, LocationEntry.EntryType.STRUCTURE,
-                sentId, sentNonBypassing, sentBypassing, currentBaseLevel, playerBonus, displayedLevel, maxLevel);
+                sentId, sentNonBypassing, sentBypassing, currentBaseLevel, 0, displayedLevel, maxLevel);
     }
 
     private static void sendBiomeEntry(ServerPlayer player, UUID playerId, PlayerLocationState state, Identifier currentBiome,
@@ -150,10 +131,10 @@ public class PlayerLocationTracker {
         playerStates.put(playerId, new PlayerLocationState(state.structureId(), currentBiome, state.dimension(), displayedLevel));
         DynamicDifficulty.LOGGER.debug("Biome notification for {}: base={}, biome={}+{}, player={}",
                 player.getName().getString(), currentBaseLevel,
-                biomeBonus.nonBypassingBonus(), biomeBonus.bypassingBonus(), playerBonus);
+                biomeBonus.nonBypassingBonus(), biomeBonus.bypassingBonus());
         NetworkDispatcher.sendLocationEntry(player, LocationEntry.EntryType.BIOME,
                 currentBiome, biomeBonus.nonBypassingBonus(), biomeBonus.bypassingBonus(),
-                currentBaseLevel, playerBonus, displayedLevel, maxLevel);
+                currentBaseLevel, 0, displayedLevel, maxLevel);
     }
 
     private static void sendDisplayedLevelEntry(ServerPlayer player, UUID playerId, PlayerLocationState state,
@@ -164,13 +145,13 @@ public class PlayerLocationTracker {
         if (currentBiome != null) {
             NetworkDispatcher.sendLocationEntry(player, LocationEntry.EntryType.BIOME, currentBiome,
                     biomeBonus.nonBypassingBonus(), biomeBonus.bypassingBonus(),
-                    currentBaseLevel, playerBonus, displayedLevel, maxLevel);
+                    currentBaseLevel, 0, displayedLevel, maxLevel);
         } else {
             NetworkDispatcher.sendLocationEntry(player, LocationEntry.EntryType.DIMENSION,
-                    currentDimension.identifier(), 0, 0, currentBaseLevel, playerBonus, displayedLevel, maxLevel);
+                    currentDimension.identifier(), 0, 0, currentBaseLevel, 0, displayedLevel, maxLevel);
         }
         DynamicDifficulty.LOGGER.debug("Displayed level update for {}: displayed={} (was {}), base={}, player={}",
-                player.getName().getString(), displayedLevel, state.lastDisplayedLevel(), currentBaseLevel, playerBonus);
+                player.getName().getString(), displayedLevel, state.lastDisplayedLevel(), currentBaseLevel);
     }
 
 }
