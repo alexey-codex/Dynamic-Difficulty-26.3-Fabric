@@ -124,7 +124,7 @@ public class LevelingSystem {
 
         int beforeCap = initialLevel + bonuses.nonBypassing();
         int maxLevel = settings.maxLevel();
-        int capped = maxLevel > 1 ? Math.min(beforeCap, maxLevel) : beforeCap;
+        int capped = maxLevel > 0 ? Math.min(beforeCap, maxLevel) : beforeCap;
         int finalLevel = Math.max(1, capped + bonuses.bypassing());
         DynamicDifficulty.LOGGER.debug("{} level calculated: base={}, non-bypassing={}, capped={}, bypassing={}, final={}",
             entity.getType().getDescription().getString(),
