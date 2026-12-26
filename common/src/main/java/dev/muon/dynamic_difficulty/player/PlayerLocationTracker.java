@@ -88,7 +88,7 @@ public class PlayerLocationTracker {
 
         // Priority: dimension > structure > biome > displayed-level (only one packet per tick).
         if (dimensionChanged) {
-            sendDimensionEntry(player, playerId, currentDimension, currentBaseLevel, 0, displayedLevel, maxLevel);
+            sendDimensionEntry(player, playerId, currentDimension, currentBaseLevel, displayedLevel, maxLevel);
             return;
         }
 
@@ -108,19 +108,19 @@ public class PlayerLocationTracker {
     private static void sendDimensionEntry(ServerPlayer player, UUID playerId, ResourceKey<Level> currentDimension,
             int currentBaseLevel, int displayedLevel, int maxLevel) {
         playerStates.put(playerId, new PlayerLocationState(null, null, currentDimension, displayedLevel));
-        DynamicDifficulty.LOGGER.debug("Dimension notification for {}: base={}, playerBonus=0",
+        DynamicDifficulty.LOGGER.debug("Dimension notification for {}: base={}, no player scaling",
                 player.getName().getString(), currentBaseLevel);
         NetworkDispatcher.sendLocationEntry(player, LocationEntry.EntryType.DIMENSION,
                 currentDimension.identifier(), 0, 0, currentBaseLevel, 0, displayedLevel, maxLevel);
     }
 
     private static void sendStructureEntry(ServerPlayer player, UUID playerId, PlayerLocationState state, Identifier currentStructure,
-            StructureBonus structureBonus, int currentBaseLevel, int playerBonus, int displayedLevel, int maxLevel) {
+            StructureBonus structureBonus, int currentBaseLevel, int displayedLevel, int maxLevel) {
         playerStates.put(playerId, new PlayerLocationState(currentStructure, state.biomeId(), state.dimension(), displayedLevel));
         Identifier sentId = currentStructure != null ? currentStructure : state.structureId();
         int sentNonBypassing = currentStructure != null ? structureBonus.nonBypassingBonus() : 0;
         int sentBypassing = currentStructure != null ? structureBonus.bypassingBonus() : 0;
-        DynamicDifficulty.LOGGER.debug("Structure notification for {}: base={}, structure={}+{}, player={}",
+        DynamicDifficulty.LOGGER.debug("Structure notification for {}: base={}, structure={}+{}, playerScaling=disabled",
                 player.getName().getString(), currentBaseLevel, sentNonBypassing, sentBypassing);
         NetworkDispatcher.sendLocationEntry(player, LocationEntry.EntryType.STRUCTURE,
                 sentId, sentNonBypassing, sentBypassing, currentBaseLevel, 0, displayedLevel, maxLevel);
