@@ -61,7 +61,7 @@ public record DimensionLevelingSettings(
 
     public record ApplyLevelBonuses(
             boolean biome,
-            boolean structure,
+            boolean structure
     ) {
         public static final Codec<ApplyLevelBonuses> CODEC = RecordCodecBuilder.create(instance ->
                 instance.group(
