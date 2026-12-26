@@ -8,9 +8,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.muon.dynamic_difficulty.DynamicDifficulty;
 import dev.muon.dynamic_difficulty.api.BiomeBonus;
 import dev.muon.dynamic_difficulty.api.LevelingAPI;
-import dev.muon.dynamic_difficulty.api.PlayerLevelProvider;
 import dev.muon.dynamic_difficulty.api.StructureBonus;
-import dev.muon.dynamic_difficulty.config.Configs;
 import dev.muon.dynamic_difficulty.data.DimensionLevelingSettingsStore;
 import dev.muon.dynamic_difficulty.settings.DimensionLevelingSettings;
 import dev.muon.dynamic_difficulty.settings.LevelingSettings;
@@ -300,10 +298,9 @@ public class ModCommands {
 
     ResolvedSettings resolved = resolveSettings(level, pos);
     BaseLevel base = computeBaseLevel(level, pos, resolved);
-    PlayerBonus player2 = computePlayerBonus(player, resolved);
-    FinalRanges ranges = computeFinalRanges(resolved, base, player2);
+    FinalRanges ranges = computeFinalRanges(resolved, base);
 
-    sendDebugReport(source, level, pos, resolved, base, player2, ranges);
+    sendDebugReport(source, level, pos, resolved, base, ranges);
     return 1;
   }
 
@@ -315,12 +312,9 @@ public class ModCommands {
       LocationLevelingSettings.RawSettings structureRaw,
       BiomeBonus biomeBonus,
       StructureBonus structureBonus,
-      Double playerMultiplierOverride,
-      double playerMultiplier,
       DimensionLevelingSettings.ApplyLevelBonuses applyBonusesOverride,
       boolean applyBiome,
-      boolean applyStructure,
-      boolean applyPlayer) {}
+      boolean applyStructure) {}
 
   private static ResolvedSettings resolveSettings(ServerLevel level, BlockPos pos) {
     ResourceKey<Level> dimension = level.dimension();
@@ -335,16 +329,12 @@ public class ModCommands {
     BiomeBonus biomeBonus = LevelingAPI.getBiomeBonus(level, pos);
     StructureBonus structureBonus = LevelingAPI.getStructureBonus(level, pos);
 
-    Double playerMultiplierOverride = settings.playerLevelMultiplier();
-    double playerMultiplier = playerMultiplierOverride != null ? playerMultiplierOverride : Configs.SYNC.playerLevelMultiplier.get();
-
     DimensionLevelingSettings.ApplyLevelBonuses applyBonusesOverride = settings.applyLevelBonuses();
     boolean applyBiome = applyBonusesOverride == null || applyBonusesOverride.biome();
     boolean applyStructure = applyBonusesOverride == null || applyBonusesOverride.structure();
-    boolean applyPlayer = applyBonusesOverride == null || applyBonusesOverride.player();
 
     return new ResolvedSettings(dimensionId, dimSettings, settings, biomeRaw, structureRaw, biomeBonus, structureBonus,
-        playerMultiplierOverride, playerMultiplier, applyBonusesOverride, applyBiome, applyStructure, applyPlayer);
+        applyBonusesOverride, applyBiome, applyStructure);
   }
 
   private record BaseLevel(
@@ -407,21 +397,6 @@ public class ModCommands {
         days, dayBonus, effectiveDifficulty, localDifficultyBonus, startingLevel, baseLevel, maxLevel, maxLevelStr);
   }
 
-  private record PlayerBonus(int playerBonus, boolean playerBypassesCap) {}
-
-  private static PlayerBonus computePlayerBonus(ServerPlayer player, ResolvedSettings resolved) {
-    int playerBonus = 0;
-    boolean playerBypassesCap = Configs.SYNC.playerLevelBypassesCap.get();
-    if (Configs.SYNC.applyPlayerBasedLeveling.get() && resolved.applyPlayer()) {
-      int rawBonus = PlayerLevelProvider.getProviders().stream()
-          .filter(PlayerLevelProvider::isEnabled)
-          .mapToInt(provider -> provider.calculateBonusLevels(List.of(player)))
-          .sum();
-      playerBonus = (int) (rawBonus * resolved.playerMultiplier());
-    }
-    return new PlayerBonus(playerBonus, playerBypassesCap);
-  }
-
   private record FinalRanges(
       int totalCapped,
       int totalBypassing,
@@ -433,14 +408,14 @@ public class ModCommands {
       int finalLow,
       int finalHigh) {}
 
-  private static FinalRanges computeFinalRanges(ResolvedSettings resolved, BaseLevel base, PlayerBonus player) {
+  private static FinalRanges computeFinalRanges(ResolvedSettings resolved, BaseLevel base) {
     int structureNonBypassing = resolved.applyStructure() ? resolved.structureBonus().nonBypassingBonus() : 0;
     int structureBypassing = resolved.applyStructure() ? resolved.structureBonus().bypassingBonus() : 0;
     int biomeNonBypassing = resolved.applyBiome() ? resolved.biomeBonus().nonBypassingBonus() : 0;
     int biomeBypassing = resolved.applyBiome() ? resolved.biomeBonus().bypassingBonus() : 0;
 
-    int totalCapped = structureNonBypassing + biomeNonBypassing + (player.playerBypassesCap() ? 0 : player.playerBonus());
-    int totalBypassing = structureBypassing + biomeBypassing + (player.playerBypassesCap() ? player.playerBonus() : 0);
+    int totalCapped = structureNonBypassing + biomeNonBypassing;
+    int totalBypassing = structureBypassing + biomeBypassing;
     int randomBonus = resolved.settings().randomLevelBonus();
 
     int baseLow = base.baseLevel();
@@ -460,7 +435,7 @@ public class ModCommands {
   }
 
   private static void sendDebugReport(CommandSourceStack source, ServerLevel level, BlockPos pos,
-      ResolvedSettings resolved, BaseLevel base, PlayerBonus player, FinalRanges ranges) {
+      ResolvedSettings resolved, BaseLevel base, FinalRanges ranges) {
     LevelingSettings settings = resolved.settings();
     int seaLevel = base.seaLevel();
     BlockPos spawnPos = base.spawnPos();
@@ -472,15 +447,12 @@ public class ModCommands {
 
     String biomeOverridesDesc = resolved.biomeRaw() != null ? describeOverrides(resolved.biomeRaw()) : "";
     String structureOverridesDesc = resolved.structureRaw() != null ? describeOverrides(resolved.structureRaw()) : "";
-    if (resolved.playerMultiplierOverride() != null || resolved.applyBonusesOverride() != null
+    if (resolved.applyBonusesOverride() != null
             || !biomeOverridesDesc.isEmpty() || !structureOverridesDesc.isEmpty()) {
       source.sendSystemMessage(Component.literal(""));
       source.sendSystemMessage(Component.literal("§7Overrides:"));
-      if (resolved.playerMultiplierOverride() != null) {
-        source.sendSystemMessage(Component.literal("§7  Player Multiplier: §f" + resolved.playerMultiplier()));
-      }
       if (resolved.applyBonusesOverride() != null) {
-        source.sendSystemMessage(Component.literal("§7  Apply Bonuses: §fbiome=" + resolved.applyBiome() + ", structure=" + resolved.applyStructure() + ", player=" + resolved.applyPlayer()));
+        source.sendSystemMessage(Component.literal("§7  Apply Bonuses: §fbiome=" + resolved.applyBiome() + ", structure=" + resolved.applyStructure()));
       }
       if (!biomeOverridesDesc.isEmpty()) {
         source.sendSystemMessage(Component.literal("§7  Biome overrides: §f" + biomeOverridesDesc));
@@ -531,11 +503,6 @@ public class ModCommands {
       source.sendSystemMessage(Component.literal("§7Structure: §fnone"));
     }
 
-    String playerCapBehavior = player.playerBypassesCap() ? "bypasses cap" : "respects cap";
-    String playerStatus = resolved.applyPlayer() ? "" : " §7(disabled by override)";
-    source.sendSystemMessage(Component.literal("§7Player: §f+" + player.playerBonus() + " §7(" + playerCapBehavior + ")" + playerStatus));
-    source.sendSystemMessage(Component.literal(""));
-
     String baseStr = formatRange(ranges.baseLow(), ranges.baseHigh());
     String cappedStr = formatRange(ranges.cappedLow(), ranges.cappedHigh());
     String finalStr = formatRange(ranges.finalLow(), ranges.finalHigh());
@@ -570,7 +537,6 @@ public class ModCommands {
     raw.levelsPerDay().ifPresent(v -> appendField(sb, "levels_per_day", v));
     raw.levelsPerLocalDifficulty().ifPresent(v -> appendField(sb, "levels_per_local_difficulty", v));
     raw.randomLevelBonus().ifPresent(v -> appendField(sb, "random_level_bonus", v));
-    raw.playerLevelMultiplier().ifPresent(v -> appendField(sb, "player_level_multiplier", v));
     raw.attributeModifiers().ifPresent(map -> appendField(sb, "attribute_modifiers", "[" + map.size() + " entries]"));
     return sb.toString();
   }
