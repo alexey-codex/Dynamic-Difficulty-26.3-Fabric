@@ -15,7 +15,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -93,16 +92,16 @@ public class PlayerLocationTracker {
         }
 
         if (structureChanged) {
-            sendStructureEntry(player, playerId, state, currentStructure, structureBonus, currentBaseLevel, 0, displayedLevel, maxLevel);
+            sendStructureEntry(player, playerId, state, currentStructure, structureBonus, currentBaseLevel, displayedLevel, maxLevel);
             return;
         }
 
         if (biomeChanged) {
-            sendBiomeEntry(player, playerId, state, currentBiome, biomeBonus, currentBaseLevel, 0, displayedLevel, maxLevel);
+            sendBiomeEntry(player, playerId, state, currentBiome, biomeBonus, currentBaseLevel, displayedLevel, maxLevel);
             return;
         }
 
-        sendDisplayedLevelEntry(player, playerId, state, currentDimension, currentBiome, biomeBonus, currentBaseLevel, 0, displayedLevel, maxLevel);
+        sendDisplayedLevelEntry(player, playerId, state, currentDimension, currentBiome, biomeBonus, currentBaseLevel, displayedLevel, maxLevel);
     }
 
     private static void sendDimensionEntry(ServerPlayer player, UUID playerId, ResourceKey<Level> currentDimension,
@@ -111,7 +110,7 @@ public class PlayerLocationTracker {
         DynamicDifficulty.LOGGER.debug("Dimension notification for {}: base={}, no player scaling",
                 player.getName().getString(), currentBaseLevel);
         NetworkDispatcher.sendLocationEntry(player, LocationEntry.EntryType.DIMENSION,
-                currentDimension.identifier(), 0, 0, currentBaseLevel, 0, displayedLevel, maxLevel);
+                currentDimension.identifier(), 0, 0, currentBaseLevel, displayedLevel, maxLevel);
     }
 
     private static void sendStructureEntry(ServerPlayer player, UUID playerId, PlayerLocationState state, Identifier currentStructure,
@@ -123,18 +122,18 @@ public class PlayerLocationTracker {
         DynamicDifficulty.LOGGER.debug("Structure notification for {}: base={}, structure={}+{}, playerScaling=disabled",
                 player.getName().getString(), currentBaseLevel, sentNonBypassing, sentBypassing);
         NetworkDispatcher.sendLocationEntry(player, LocationEntry.EntryType.STRUCTURE,
-                sentId, sentNonBypassing, sentBypassing, currentBaseLevel, 0, displayedLevel, maxLevel);
+                sentId, sentNonBypassing, sentBypassing, currentBaseLevel, displayedLevel, maxLevel);
     }
 
     private static void sendBiomeEntry(ServerPlayer player, UUID playerId, PlayerLocationState state, Identifier currentBiome,
-            BiomeBonus biomeBonus, int currentBaseLevel, int playerBonus, int displayedLevel, int maxLevel) {
+            BiomeBonus biomeBonus, int currentBaseLevel, int displayedLevel, int maxLevel) {
         playerStates.put(playerId, new PlayerLocationState(state.structureId(), currentBiome, state.dimension(), displayedLevel));
         DynamicDifficulty.LOGGER.debug("Biome notification for {}: base={}, biome={}+{}, player={}",
                 player.getName().getString(), currentBaseLevel,
                 biomeBonus.nonBypassingBonus(), biomeBonus.bypassingBonus());
         NetworkDispatcher.sendLocationEntry(player, LocationEntry.EntryType.BIOME,
                 currentBiome, biomeBonus.nonBypassingBonus(), biomeBonus.bypassingBonus(),
-                currentBaseLevel, 0, displayedLevel, maxLevel);
+                currentBaseLevel, displayedLevel, maxLevel);
     }
 
     private static void sendDisplayedLevelEntry(ServerPlayer player, UUID playerId, PlayerLocationState state,
@@ -145,7 +144,7 @@ public class PlayerLocationTracker {
         if (currentBiome != null) {
             NetworkDispatcher.sendLocationEntry(player, LocationEntry.EntryType.BIOME, currentBiome,
                     biomeBonus.nonBypassingBonus(), biomeBonus.bypassingBonus(),
-                    currentBaseLevel, 0, displayedLevel, maxLevel);
+                    currentBaseLevel, displayedLevel, maxLevel);
         } else {
             NetworkDispatcher.sendLocationEntry(player, LocationEntry.EntryType.DIMENSION,
                     currentDimension.identifier(), 0, 0, currentBaseLevel, 0, displayedLevel, maxLevel);
