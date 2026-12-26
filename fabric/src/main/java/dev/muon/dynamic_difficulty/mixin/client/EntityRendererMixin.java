@@ -36,7 +36,9 @@ public class EntityRendererMixin {
             double x,
             double y
     ) {
-        if (!(entity instanceof LivingEntity living) || !LevelingAPI.shouldShowLevel(living)) {
+        if (!(entity instanceof LivingEntity living)
+                || !LevelingAPI.hasLevel(living)
+                || !LevelingAPI.shouldShowLevel(living)) {
             return original;
         }
         if (!LevelPlateHandler.shouldOverrideNameplateVisibility(living)) {
