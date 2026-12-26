@@ -94,7 +94,7 @@ public class TitleRenderManager {
     }
 
     public void displayStructureTitle(Identifier structureId, int structureBonus, int baseLevel, int displayedLevel) {
-        updateLevelInfoIfChanged(displayedLevel, false);
+        updateLevelInfoIfChanged(displayedLevel);
 
         if (Configs.CLIENT.showStructureTitles.get()) {
             boolean shouldDisplay = !Configs.CLIENT.structureTitleOnlyAnnounceIfModified.get() || structureBonus > 0;
@@ -107,7 +107,7 @@ public class TitleRenderManager {
     }
 
     public void displayBiomeTitle(Identifier biomeId, int biomeBonus, int baseLevel, int displayedLevel) {
-        updateLevelInfoIfChanged(displayedLevel, true);
+        updateLevelInfoIfChanged(displayedLevel);
 
         if (Configs.CLIENT.showBiomeTitles.get()) {
             boolean shouldDisplay = !Configs.CLIENT.biomeTitleOnlyAnnounceIfModified.get() || biomeBonus > 0;
@@ -210,7 +210,7 @@ public class TitleRenderManager {
         }
     }
 
-    private void updateLevelInfoIfChanged(int displayedLevel, boolean biomeTransition) {
+    private void updateLevelInfoIfChanged(int displayedLevel) {
         if (!shouldUpdateLevelInfo(displayedLevel)) {
             return;
         }
@@ -218,8 +218,7 @@ public class TitleRenderManager {
         lastDisplayedLevel = displayedLevel;
         levelInfoRenderer.setPersistentLevel(displayedLevel);
 
-        boolean suppressBiomePopup = biomeTransition && Configs.CLIENT.disableBiomeLevelInfo.get();
-        if (Configs.CLIENT.showLevelInfo.get() && !suppressBiomePopup) {
+        if (Configs.CLIENT.showLevelInfo.get()) {
             levelInfoRenderer.displayLevelInfo(displayedLevel);
         } else {
             levelInfoRenderer.clearTimer();
