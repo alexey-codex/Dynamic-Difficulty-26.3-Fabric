@@ -84,16 +84,26 @@ public class LevelPlateHandler {
         int level = Math.max(1, Math.min(rawLevel, maxLevel));
         float progress = maxLevel <= 1 ? 1.0F : (level - 1.0F) / (maxLevel - 1.0F);
 
-        int red;
-        int green;
+        // White -> red -> purple, smoothly interpolated across the full level range.
+        final int white = 0xFFFFFF;
+        final int red = 0xFF0000;
+        final int purple = 0x8000FF;
+        int rgb;
         if (progress <= 0.5F) {
-            red = Math.round(progress * 2.0F * 255.0F);
-            green = 255;
+            float segment = progress * 2.0F;
+            rgb = interpolateRgb(white, red, segment);
         } else {
-            red = 255;
-            green = Math.round((1.0F - (progress - 0.5F) * 2.0F) * 255.0F);
+            float segment = (progress - 0.5F) * 2.0F;
+            rgb = interpolateRgb(red, purple, segment);
         }
-        return 0xFF000000 | (red << 16) | (green << 8);
+        return 0xFF000000 | rgb;
+    }
+
+    private static int interpolateRgb(int from, int to, float progress) {
+        int red = Math.round(((from >> 16) & 0xFF) + (((to >> 16) & 0xFF) - ((from >> 16) & 0xFF)) * progress);
+        int green = Math.round(((from >> 8) & 0xFF) + (((to >> 8) & 0xFF) - ((from >> 8) & 0xFF)) * progress);
+        int blue = Math.round((from & 0xFF) + ((to & 0xFF) - (from & 0xFF)) * progress);
+        return (red << 16) | (green << 8) | blue;
     }
 
     public static int getLevelColorRGB(LivingEntity entity) {
