@@ -37,10 +37,6 @@ public class LevelingEventsFabric {
             }
         });
 
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            LevelingEvents.onPlayerLoggedIn(handler.player);
-        });
-
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             LevelingEvents.onPlayerLoggedOut(handler.player);
         });
