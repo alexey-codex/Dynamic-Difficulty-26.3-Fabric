@@ -19,7 +19,7 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
     private Component persistentLevelInfo = null;
     private int persistentLevel = Integer.MIN_VALUE;
     private long levelChangeAnimationStart = 0L;
-    private static final long LEVEL_CHANGE_ANIMATION_MS = 850L;
+    private static final long LEVEL_CHANGE_ANIMATION_MS = 450L;
 
     public LevelInfoRenderer() {
         super(
