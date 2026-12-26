@@ -110,19 +110,19 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
         guiGraphics.nextStratum();
         Font fontRenderer = Minecraft.getInstance().font;
 
-        final int size = 40;
+        final int size = 32;
         final int x = 8;
         final int y = 8;
         final int cx = x + size / 2;
         final int cy = y + size / 2;
 
-        // Pixel-stepped circular silhouette: shadow, dark outline, bronze rim.
-        drawMedallionLayer(guiGraphics, x + 2, y + 3, 0xA0000000);
-        drawMedallionLayer(guiGraphics, x, y, 0xFF160A08);
-        drawMedallionLayer(guiGraphics, x + 2, y + 2, 0xFF8A421F);
-        drawMedallionLayer(guiGraphics, x + 4, y + 4, 0xFFFFD18A);
-        drawMedallionLayer(guiGraphics, x + 6, y + 6, 0xFF32130F);
-        drawMedallionLayer(guiGraphics, x + 8, y + 8, 0xFF4A1D16);
+        // Compact pixel-stepped circular silhouette: shadow, outline and bronze rim.
+        drawCompactMedallionLayer(guiGraphics, x + 2, y + 2, 0x90000000);
+        drawCompactMedallionLayer(guiGraphics, x, y, 0xFF160A08);
+        drawCompactMedallionLayer(guiGraphics, x + 1, y + 1, 0xFF8A421F);
+        drawCompactMedallionLayer(guiGraphics, x + 2, y + 2, 0xFFFFD18A);
+        drawCompactMedallionLayer(guiGraphics, x + 4, y + 4, 0xFF32130F);
+        drawCompactMedallionLayer(guiGraphics, x + 5, y + 5, 0xFF4A1D16);
 
         int textWidth = fontRenderer.width(persistentLevelInfo);
         int textHeight = fontRenderer.lineHeight;
@@ -135,16 +135,16 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
      * Draws a pixel-art circle using horizontal bands. The same fixed
      * dimensions are used for every layer to keep the medallion perfectly round.
      */
-    private void drawMedallionLayer(GuiGraphicsExtractor guiGraphics, int x, int y, int color) {
-        guiGraphics.fill(x + 14, y, x + 26, y + 2, color);
-        guiGraphics.fill(x + 8, y + 2, x + 32, y + 5, color);
-        guiGraphics.fill(x + 4, y + 5, x + 36, y + 9, color);
-        guiGraphics.fill(x + 2, y + 9, x + 38, y + 15, color);
-        guiGraphics.fill(x, y + 15, x + 40, y + 25, color);
-        guiGraphics.fill(x + 2, y + 25, x + 38, y + 31, color);
-        guiGraphics.fill(x + 4, y + 31, x + 36, y + 35, color);
-        guiGraphics.fill(x + 8, y + 35, x + 32, y + 38, color);
-        guiGraphics.fill(x + 14, y + 38, x + 26, y + 40, color);
+    private void drawCompactMedallionLayer(GuiGraphicsExtractor guiGraphics, int x, int y, int color) {
+        guiGraphics.fill(x + 11, y, x + 21, y + 2, color);
+        guiGraphics.fill(x + 6, y + 2, x + 26, y + 4, color);
+        guiGraphics.fill(x + 3, y + 4, x + 29, y + 7, color);
+        guiGraphics.fill(x + 1, y + 7, x + 31, y + 11, color);
+        guiGraphics.fill(x, y + 11, x + 32, y + 21, color);
+        guiGraphics.fill(x + 1, y + 21, x + 31, y + 25, color);
+        guiGraphics.fill(x + 3, y + 25, x + 29, y + 28, color);
+        guiGraphics.fill(x + 6, y + 28, x + 26, y + 30, color);
+        guiGraphics.fill(x + 11, y + 30, x + 21, y + 32, color);
     }
 
     public void clearAll() {
