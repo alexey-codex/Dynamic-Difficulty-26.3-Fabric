@@ -133,7 +133,7 @@ public class TitleRenderManager {
 
     /** Dimensions affect base level through settings, not bonuses. */
     public void displayDimensionTitle(Identifier dimensionId, int baseLevel, int displayedLevel) {
-        updateLevelInfoIfChanged(displayedLevel, false);
+        updateLevelInfoIfChanged(displayedLevel);
 
         if (Configs.CLIENT.showDimensionTitles.get()) {
             boolean shouldDisplay = true;
