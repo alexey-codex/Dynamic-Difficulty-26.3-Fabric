@@ -76,34 +76,20 @@ public class LevelPlateHandler {
     }
 
     /**
-     * Uses the exact same max-level-clamped green -> yellow -> red gradient
-     * for any displayed level, including the persistent HUD medallion.
+     * Five discrete difficulty colors shared by mob nameplates, Jade and the HUD.
+     * Each color occupies an equal portion of the configured level range.
      */
     public static int getLevelColor(int rawLevel) {
         int maxLevel = Math.max(1, Configs.SYNC.maxLevel.get());
         int level = Math.max(1, Math.min(rawLevel, maxLevel));
-        float progress = maxLevel <= 1 ? 1.0F : (level - 1.0F) / (maxLevel - 1.0F);
-
-        // White -> red -> purple, smoothly interpolated across the full level range.
-        final int white = 0xFFFFFF;
-        final int red = 0xFF0000;
-        final int purple = 0x8000FF;
-        int rgb;
-        if (progress <= 0.5F) {
-            float segment = progress * 2.0F;
-            rgb = interpolateRgb(white, red, segment);
-        } else {
-            float segment = (progress - 0.5F) * 2.0F;
-            rgb = interpolateRgb(red, purple, segment);
-        }
-        return 0xFF000000 | rgb;
-    }
-
-    private static int interpolateRgb(int from, int to, float progress) {
-        int red = Math.round(((from >> 16) & 0xFF) + (((to >> 16) & 0xFF) - ((from >> 16) & 0xFF)) * progress);
-        int green = Math.round(((from >> 8) & 0xFF) + (((to >> 8) & 0xFF) - ((from >> 8) & 0xFF)) * progress);
-        int blue = Math.round((from & 0xFF) + ((to & 0xFF) - (from & 0xFF)) * progress);
-        return (red << 16) | (green << 8) | blue;
+        int tier = Math.min(4, ((level - 1) * 5) / maxLevel);
+        return switch (tier) {
+            case 0 -> 0xFFFFFFFF; // White
+            case 1 -> 0xFFFFAA00; // Gold
+            case 2 -> 0xFFFF5500; // Orange
+            case 3 -> 0xFFFF2222; // Red
+            default -> 0xFFAA44FF; // Purple
+        };
     }
 
     public static int getLevelColorRGB(LivingEntity entity) {
