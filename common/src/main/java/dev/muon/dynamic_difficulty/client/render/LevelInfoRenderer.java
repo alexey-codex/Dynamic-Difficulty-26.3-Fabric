@@ -110,6 +110,7 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
 
     // Pixel-art textures keep the full frame and all four crystals tier-colored.
     private static final int MEDALLION_SIZE = 40;
+    private static final int MEDALLION_TEXTURE_SIZE = 48;
     private static final int MEDALLION_X = 8;
     private static final int MEDALLION_Y = 8;
     private static final Identifier MEDALLION_GREEN = Identifier.fromNamespaceAndPath(
@@ -124,9 +125,9 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
             "dynamic_difficulty", "textures/gui/medallion_purple.png");
 
     /**
-     * Draws the fixed 32x32 pixel-art texture at a 40x40 GUI size.
-     * The texture itself never animates; only the level number performs a
-     * short two-beat pop when the area level changes.
+     * Draws one symmetric 48x48 pixel-art medallion. The metal remains bronze;
+     * the inner ring and all four gems use only the selected tier color.
+     * The medallion is static. Only the number performs one heartbeat on change.
      */
     public void renderPersistentLevel(GuiGraphicsExtractor guiGraphics) {
         if (!Configs.CLIENT.showPersistentLevel.get() || persistentLevelInfo == null) {
@@ -140,35 +141,30 @@ public class LevelInfoRenderer extends TitleRenderer<Void> {
         int centerX = MEDALLION_X + MEDALLION_SIZE / 2;
         int centerY = MEDALLION_Y + MEDALLION_SIZE / 2;
 
-        // Draw the 32x32 source region at a fixed 40x40 size using the pose.
-        // Keeping source and texture dimensions equal prevents sampling pixels
-        // outside the PNG, which caused the stray fragments in the previous build.
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(centerX, centerY);
-        guiGraphics.pose().scale(MEDALLION_SIZE / 32.0F, MEDALLION_SIZE / 32.0F);
-        guiGraphics.pose().translate(-16.0F, -16.0F);
+        guiGraphics.pose().scale(MEDALLION_SIZE / (float) MEDALLION_TEXTURE_SIZE,
+                MEDALLION_SIZE / (float) MEDALLION_TEXTURE_SIZE);
+        guiGraphics.pose().translate(-MEDALLION_TEXTURE_SIZE / 2.0F,
+                -MEDALLION_TEXTURE_SIZE / 2.0F);
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture,
-                0, 0, 0.0F, 0.0F, 32, 32, 32, 32);
+                0, 0, 0.0F, 0.0F,
+                MEDALLION_TEXTURE_SIZE, MEDALLION_TEXTURE_SIZE,
+                MEDALLION_TEXTURE_SIZE, MEDALLION_TEXTURE_SIZE);
         guiGraphics.pose().popMatrix();
 
-        // Animate only the number: two quick heartbeat-like pops, then settle.
+        // Exactly one heartbeat: scale up once and smoothly return to normal.
         long elapsed = System.currentTimeMillis() - levelChangeAnimationStart;
         float progress = elapsed >= 0L && elapsed < LEVEL_CHANGE_ANIMATION_MS
                 ? (float) elapsed / LEVEL_CHANGE_ANIMATION_MS : 1.0F;
-        float beat = 0.0F;
-        if (progress < 0.22F) {
-            beat = (float) Math.sin((progress / 0.22F) * Math.PI);
-        } else if (progress < 0.43F) {
-            beat = 0.62F * (float) Math.sin(((progress - 0.22F) / 0.21F) * Math.PI);
-        }
+        float beat = progress < 1.0F ? (float) Math.sin(progress * Math.PI) : 0.0F;
 
         int textWidth = fontRenderer.width(persistentLevelInfo);
         int textHeight = fontRenderer.lineHeight;
-        float numberScale = 1.0F + beat * 0.42F;
-        float bounceY = -beat * 2.0F;
+        float numberScale = 1.0F + beat * 0.32F;
 
         guiGraphics.pose().pushMatrix();
-        guiGraphics.pose().translate(centerX, centerY + bounceY);
+        guiGraphics.pose().translate(centerX, centerY);
         guiGraphics.pose().scale(numberScale, numberScale);
         guiGraphics.text(fontRenderer, persistentLevelInfo,
                 -textWidth / 2, -textHeight / 2, 0xFFFFFFFF, true);
