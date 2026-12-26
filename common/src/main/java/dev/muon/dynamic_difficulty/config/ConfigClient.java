@@ -61,7 +61,7 @@ public class ConfigClient extends Config {
 
     @Comment("Add levels to mob nameplates.\n" +
             "Добавлять уровни к именам мобов.")
-    public ValidatedBoolean injectLevelIntoMobs = new ValidatedBoolean(false);
+    public ValidatedBoolean injectLevelIntoMobs = new ValidatedBoolean(true);
 
     @Comment("Override vanilla mob nameplate visibility.\n" +
             "Игнорировать стандартные правила видимости имён мобов.")
@@ -69,7 +69,7 @@ public class ConfigClient extends Config {
 
     @Comment("\n--- Integrations / Интеграции ---\n" +
             "Show levels in Jade. / Показывать уровни в Jade.")
-    public ValidatedBoolean enableJadeIntegration = new ValidatedBoolean(false);
+    public ValidatedBoolean enableJadeIntegration = new ValidatedBoolean(true);
 
     @Comment("\n--- Entity Filter / Фильтр существ ---\n" +
             "Entity IDs hidden from nameplates; supports 'modid:*'.\n" +
