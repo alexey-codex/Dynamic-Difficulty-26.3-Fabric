@@ -180,22 +180,11 @@ public class LevelingUtils {
             int baseLevel,
             StructureBonus structureBonus,
             BiomeBonus biomeBonus,
-            int playerBonus,
             LevelingSettings settings) {
-
-        boolean playerBypasses = Configs.SYNC.playerLevelBypassesCap.get();
-        int nonBypassingBonuses = structureBonus.nonBypassingBonus() + biomeBonus.nonBypassingBonus()
-                + (playerBypasses ? 0 : playerBonus);
-        int bypassingBonuses = structureBonus.bypassingBonus() + biomeBonus.bypassingBonus()
-                + (playerBypasses ? playerBonus : 0);
-
-        int levelWithNonBypassing = baseLevel + nonBypassingBonuses;
-        int maxLevel = settings.maxLevel();
-        if (maxLevel > 1) {
-            levelWithNonBypassing = Math.min(levelWithNonBypassing, maxLevel);
-        }
-
-        return Math.max(1, levelWithNonBypassing + bypassingBonuses);
+        int uncappedLevel = baseLevel
+                + structureBonus.nonBypassingBonus() + structureBonus.bypassingBonus()
+                + biomeBonus.nonBypassingBonus() + biomeBonus.bypassingBonus();
+        return Math.min(Math.max(1, uncappedLevel), Math.max(1, settings.maxLevel()));
     }
 
     /**
@@ -257,6 +246,6 @@ public class LevelingUtils {
      */
     public static int calculateDisplayedLevel(LevelingSettings settings, int baseLevel,
                                                StructureBonus structureBonus, BiomeBonus biomeBonus) {
-        return calculateFinalDisplayLevel(baseLevel, structureBonus, biomeBonus, 0, settings);
+        return calculateFinalDisplayLevel(baseLevel, structureBonus, biomeBonus, settings);
     }
 }
